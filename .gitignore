@@ -13,3 +13,6 @@ yarn.lock
 
 # Chart dependencies
 **/charts/*.tgz
+
+# Variabili locali e private
+.env

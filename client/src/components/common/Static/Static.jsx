@@ -17,11 +17,14 @@ import Home from '../Home';
 import GhostError from '../GhostError';
 import Board from '../../boards/Board';
 import AddBoardStep from '../../boards/AddBoardStep';
+import Documents from '../../documents/Documents';
+import Paths from '../../../constants/Paths';
 
 import styles from './Static.module.scss';
 
 const Static = React.memo(() => {
   const { cardId, projectId } = useSelector(selectors.selectPath);
+  const pathsMatch = useSelector(selectors.selectPathsMatch);
   const board = useSelector(selectors.selectCurrentBoard);
   const isFetching = useSelector(selectors.selectIsContentFetching);
   const isFavoritesActive = useSelector(selectors.selectIsFavoritesActiveForCurrentUser);
@@ -46,6 +49,9 @@ const Static = React.memo(() => {
   if (isFetching) {
     wrapperClassNames = [styles.wrapperLoader];
     contentNode = <Loader active size="huge" />;
+  } else if (pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS) {
+    wrapperClassNames = [styles.wrapperDocuments, styles.wrapperFlex];
+    contentNode = <Documents />;
   } else if (projectId === undefined) {
     wrapperClassNames = [isFavoritesActive && styles.wrapperWithFavorites, styles.wrapperVertical];
     contentNode = <Home />;

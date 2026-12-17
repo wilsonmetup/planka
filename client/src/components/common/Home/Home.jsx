@@ -10,6 +10,7 @@ import selectors from '../../../selectors';
 import { HomeViews } from '../../../constants/Enums';
 import GridProjectsView from './GridProjectsView';
 import GroupedProjectsView from './GroupedProjectsView';
+import DocumentsSection from './DocumentsSection';
 
 import styles from './Home.module.scss';
 
@@ -32,6 +33,7 @@ const Home = React.memo(() => {
   return (
     <div className={styles.wrapper}>
       <View />
+      <DocumentsSection />
     </div>
   );
 });

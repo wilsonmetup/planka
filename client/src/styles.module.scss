@@ -740,3 +740,9 @@
     color: #00858a !important;
   }
 }
+
+:global {
+  html[data-theme='light'] #app {
+    background: #f4f5f7;
+  }
+}

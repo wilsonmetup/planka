@@ -15,6 +15,7 @@ import { usePopup } from '../../../lib/popup';
 import selectors from '../../../selectors';
 import entryActions from '../../../entry-actions';
 import Paths from '../../../constants/Paths';
+import { Themes, setTheme, useTheme } from '../../../utils/theme';
 import { BoardMembershipRoles, BoardViews, UserRoles } from '../../../constants/Enums';
 import UserAvatar from '../../users/UserAvatar';
 import UserActionsStep from '../../users/UserActionsStep';
@@ -72,6 +73,10 @@ const Header = React.memo(() => {
       canEditProject: false,
     };
   }, shallowEqual);
+
+  const theme = useTheme();
+  const pathsMatch = useSelector(selectors.selectPathsMatch);
+  const isDocumentsActive = !!pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS;
 
   const dispatch = useDispatch();
   const [t] = useTranslation();
@@ -159,6 +164,29 @@ const Header = React.memo(() => {
               </Menu.Item>
             </Tooltip>
           )}
+          <Tooltip content="Document">
+            <Menu.Item
+              as={Link}
+              to={Paths.DOCUMENTS}
+              aria-label="Document"
+              className={classNames(styles.item, styles.itemHoverable)}
+            >
+              <Icon
+                fitted
+                name="file alternate outline"
+                className={classNames(isDocumentsActive && styles.itemIconEnabled)}
+              />
+            </Menu.Item>
+          </Tooltip>
+          <Tooltip content={theme === Themes.LIGHT ? 'Tema scuro' : 'Tema chiaro'}>
+            <Menu.Item
+              aria-label={theme === Themes.LIGHT ? 'Passa al tema scuro' : 'Passa al tema chiaro'}
+              className={classNames(styles.item, styles.itemHoverable)}
+              onClick={() => setTheme(theme === Themes.LIGHT ? Themes.DARK : Themes.LIGHT)}
+            >
+              <Icon fitted name={theme === Themes.LIGHT ? 'moon' : 'sun'} />
+            </Menu.Item>
+          </Tooltip>
           <NotificationsPopup>
             <Tooltip content={t('common.openNotifications')}>
               <Menu.Item className={classNames(styles.item, styles.itemHoverable)}>

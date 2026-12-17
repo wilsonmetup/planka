@@ -50,3 +50,19 @@
     }
   }
 }
+
+:global(html[data-theme='light'] #app) {
+  .button {
+    background: #ffffff;
+    border: 1px solid #dde2e7;
+    color: #17394d;
+
+    &:hover {
+      background: #eef1f4;
+    }
+  }
+
+  .buttonGroup .button {
+    background: #eef1f4;
+  }
+}

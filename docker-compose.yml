@@ -1,6 +1,8 @@
 services:
   planka:
-    image: ghcr.io/plankanban/planka:latest
+    image: planka-local:v0.1.1
+    build:
+      context: .
     restart: on-failure
     volumes:
       - data:/app/data
@@ -14,8 +16,8 @@ services:
     ports:
       - 3000:1337
     environment:
-      - BASE_URL=http://localhost:3000
-      - DATABASE_URL=postgresql://postgres@postgres/planka
+      - BASE_URL=${BASE_URL:?manca BASE_URL nel file .env}
+      - DATABASE_URL=${DATABASE_URL:?manca DATABASE_URL nel file .env}
 
       # Optionally store the database password in secrets:
       # - DATABASE_URL=postgresql://postgres:$${DATABASE_PASSWORD}@postgres/planka
@@ -38,7 +40,7 @@ services:
       # published example value means anyone can mint a token for any account
       # on this instance. Generate one with: openssl rand -hex 32
       # PLANKA warns about this on every start until you change it.
-      - SECRET_KEY=notsecretkey
+      - SECRET_KEY=${SECRET_KEY:?manca SECRET_KEY nel file .env}
       # Optionally store in secrets - then SECRET_KEY should not be set
       # - SECRET_KEY__FILE=/run/secrets/secret_key
 
@@ -65,12 +67,12 @@ services:
       # - DEFAULT_LANGUAGE=en-US
 
       # Do not comment out DEFAULT_ADMIN_EMAIL if you want to prevent this user from being edited/deleted
-      # - DEFAULT_ADMIN_EMAIL=demo@demo.demo
-      # - DEFAULT_ADMIN_PASSWORD=demo
+      - DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL:?manca DEFAULT_ADMIN_EMAIL nel file .env}
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:?manca DEFAULT_ADMIN_PASSWORD nel file .env}
       # Optionally store in secrets - then DEFAULT_ADMIN_PASSWORD should not be set
       # - DEFAULT_ADMIN_PASSWORD__FILE=/run/secrets/default_admin_password
-      # - DEFAULT_ADMIN_NAME=Demo Demo
-      # - DEFAULT_ADMIN_USERNAME=demo
+      - DEFAULT_ADMIN_NAME=${DEFAULT_ADMIN_NAME:?manca DEFAULT_ADMIN_NAME nel file .env}
+      - DEFAULT_ADMIN_USERNAME=${DEFAULT_ADMIN_USERNAME:?manca DEFAULT_ADMIN_USERNAME nel file .env}
 
       # Set to true to show more detailed authentication error messages.
       # It should not be enabled without a rate limiter for security reasons.
@@ -85,14 +87,12 @@ services:
       # Set to true to expose the Swagger specification at /swagger.json
       # - SWAGGER_EXPOSED=false
 
-      # - S3_ENDPOINT=
-      # - S3_REGION=
-      # - S3_ACCESS_KEY_ID=
-      # - S3_SECRET_ACCESS_KEY=
-      # Optionally store in secrets - then S3_SECRET_ACCESS_KEY should not be set
-      # - S3_SECRET_ACCESS_KEY__FILE=/run/secrets/s3_secret_access_key
-      # - S3_BUCKET=
-      # - S3_FORCE_PATH_STYLE=true
+      - S3_ENDPOINT=http://silo:9000
+      - S3_REGION=us-east-1
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:?manca S3_ACCESS_KEY_ID nel file .env}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:?manca S3_SECRET_ACCESS_KEY nel file .env}
+      - S3_BUCKET=${S3_BUCKET:?manca S3_BUCKET nel file .env}
+      - S3_FORCE_PATH_STYLE=true
       # - S3_REQUEST_CHECKSUM_CALCULATION=
 
       # Email Notifications (https://nodemailer.com/smtp/)
@@ -130,6 +130,48 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      silo-init:
+        condition: service_completed_successfully
+
+  silo:
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
+    restart: on-failure
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${SILO_ROOT_USER:?manca SILO_ROOT_USER nel file .env}
+      - MINIO_ROOT_PASSWORD=${SILO_ROOT_PASSWORD:?manca SILO_ROOT_PASSWORD nel file .env}
+    volumes:
+      - silo-data:/data
+    ports:
+      - 127.0.0.1:9001:9001
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  silo-init:
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
+    restart: "no"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mcli alias set local http://silo:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null
+        mcli mb --ignore-existing "local/$$S3_BUCKET"
+        printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:*"],"Resource":["arn:aws:s3:::%s","arn:aws:s3:::%s/*"]}]}' "$$S3_BUCKET" "$$S3_BUCKET" > /tmp/policy.json
+        mcli admin policy create local planka-bucket /tmp/policy.json
+        mcli admin user add local "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" >/dev/null
+        mcli admin policy attach local planka-bucket --user "$$S3_ACCESS_KEY_ID" || true
+        echo "silo pronto: bucket $$S3_BUCKET, utente $$S3_ACCESS_KEY_ID"
+    environment:
+      - MINIO_ROOT_USER=${SILO_ROOT_USER:?manca SILO_ROOT_USER nel file .env}
+      - MINIO_ROOT_PASSWORD=${SILO_ROOT_PASSWORD:?manca SILO_ROOT_PASSWORD nel file .env}
+      - S3_BUCKET=${S3_BUCKET:?manca S3_BUCKET nel file .env}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:?manca S3_ACCESS_KEY_ID nel file .env}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:?manca S3_SECRET_ACCESS_KEY nel file .env}
+    depends_on:
+      silo:
+        condition: service_healthy
 
   postgres:
     image: postgres:16-alpine
@@ -145,6 +187,27 @@ services:
       timeout: 5s
       retries: 5
 
+  nginx:
+    container_name: nginx
+    image: nginx:1.27
+    environment:
+      - ENABLE_LOG=0
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./config/proxy_common.conf:/etc/nginx/proxy_common.conf:ro
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/plan.conf:/etc/nginx/sites-enabled/plan.conf:ro
+      - ./config/plan.htpasswd:/etc/nginx/plan.htpasswd:ro
+      ## certificates
+      - ./certificate/plan.local.crt:/etc/ssl/certs/plan.local.crt:ro
+      - ./certificate/plan.local.key:/etc/ssl/private/plan.local.key:ro
+    depends_on:
+      - planka
+
+
 volumes:
   data:
   db-data:
+  silo-data:

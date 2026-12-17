@@ -105,11 +105,33 @@
     margin-right: 10px;
   }
 
+  .documentsIcon {
+    display: block;
+    margin: 0 auto 10px;
+  }
+
+  .documentsHint {
+    font-size: 12px;
+    margin-top: 6px;
+    opacity: 0.8;
+  }
+
   .wrapper:not(:last-child) {
     margin-bottom: 20px;
   }
 
   .wrapperWithoutTitle {
     margin-top: 14px;
+  }
+}
+
+:global(html[data-theme='light'] #app) {
+  .addButton {
+    color: #6b808c;
+    fill: #6b808c;
+  }
+
+  .addButtonCover {
+    background: rgba(9, 30, 66, 0.06);
   }
 }

@@ -210,6 +210,13 @@ module.exports.routes = {
   'POST /api/projects/:projectId/project-managers': 'project-managers/create',
   'DELETE /api/project-managers/:id': 'project-managers/delete',
 
+  'GET /api/document-nodes': 'document-nodes/index',
+  'POST /api/document-nodes': 'document-nodes/create',
+  'POST /api/document-nodes/files': 'document-nodes/create-file',
+  'GET /api/document-nodes/:id': 'document-nodes/show',
+  'PATCH /api/document-nodes/:id': 'document-nodes/update',
+  'DELETE /api/document-nodes/:id': 'document-nodes/delete',
+
   'POST /api/projects/:projectId/background-images': 'background-images/create',
   'DELETE /api/background-images/:id': 'background-images/delete',
 
@@ -318,6 +325,14 @@ module.exports.routes = {
     fn: protectedStaticDirServer(
       '/background-images',
       () => sails.config.custom.backgroundImagesPathSegment,
+    ),
+    skipAssets: false,
+  },
+
+  'GET /document-files/*': {
+    fn: protectedStaticDirServer(
+      '/document-files',
+      () => sails.config.custom.documentFilesPathSegment,
     ),
     skipAssets: false,
   },

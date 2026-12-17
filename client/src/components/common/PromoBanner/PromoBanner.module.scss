@@ -58,3 +58,25 @@
     color: rgba(255, 255, 255, 0.9);
   }
 }
+
+:global(html[data-theme='light'] #app) {
+  .wrapper {
+    background: #dbe7f0;
+  }
+
+  .textLink {
+    color: #17394d;
+
+    &:hover {
+      color: #0b5394;
+    }
+  }
+
+  .closeButton {
+    color: rgba(23, 57, 77, 0.55);
+  }
+
+  .closeButton:hover {
+    color: #17394d;
+  }
+}

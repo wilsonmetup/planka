@@ -130,6 +130,7 @@ module.exports.custom = {
   faviconsPathSegment: 'protected/favicons',
   userAvatarsPathSegment: 'protected/user-avatars',
   backgroundImagesPathSegment: 'protected/background-images',
+  documentFilesPathSegment: 'protected/document-files',
   attachmentsPathSegment: 'private/attachments',
 
   defaultAdminEmail:

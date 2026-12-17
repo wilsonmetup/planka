@@ -30,3 +30,19 @@
     }
   }
 }
+
+:global(html[data-theme='light'] #app) {
+  .searchInactive {
+    color: #6b808c;
+
+    input {
+      background: #ffffff;
+      border: 1px solid #dde2e7;
+      color: #172b4d !important;
+
+      &::placeholder {
+        color: #6b808c;
+      }
+    }
+  }
+}

@@ -48,6 +48,11 @@
     margin-top: calc(264px + var(--promo-banner-height, 0px));
   }
 
+  .wrapperDocuments {
+    height: calc(100% - 50px - var(--promo-banner-height, 0px));
+    margin-top: calc(50px + var(--promo-banner-height, 0px));
+  }
+
   .wrapperFlex {
     display: flex;
   }

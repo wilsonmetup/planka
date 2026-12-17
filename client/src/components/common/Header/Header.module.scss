@@ -108,3 +108,34 @@
     flex: 0 0 auto;
   }
 }
+
+:global(html[data-theme='light'] #app) {
+  .wrapper {
+    background: #ffffff;
+    border-bottom: 1px solid #dde2e7;
+  }
+
+  .logo,
+  .menu,
+  .menu .item,
+  .editButton {
+    color: #17394d;
+  }
+
+  .item:hover,
+  .item:active {
+    color: #17394d;
+  }
+
+  .itemHoverable:hover {
+    background: rgba(9, 30, 66, 0.08);
+  }
+
+  .itemIconEnabled {
+    color: #2e7d32;
+  }
+
+  .editButton:hover {
+    background: rgba(9, 30, 66, 0.08);
+  }
+}

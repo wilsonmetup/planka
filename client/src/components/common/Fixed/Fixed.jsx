@@ -13,19 +13,22 @@ import Favorites from '../Favorites';
 import HomeActions from '../HomeActions';
 import Project from '../../projects/Project';
 import BoardActions from '../../boards/BoardActions';
+import Paths from '../../../constants/Paths';
 
 import styles from './Fixed.module.scss';
 
 const Fixed = React.memo(() => {
   const { projectId } = useSelector(selectors.selectPath);
   const board = useSelector(selectors.selectCurrentBoard);
+  const pathsMatch = useSelector(selectors.selectPathsMatch);
+  const isDocuments = !!pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS;
 
   return (
     <div className={styles.wrapper}>
       <Header />
       <PromoBanner />
-      <Favorites />
-      {projectId === undefined && <HomeActions />}
+      {!isDocuments && <Favorites />}
+      {projectId === undefined && !isDocuments && <HomeActions />}
       {projectId && <Project />}
       {board && !board.isFetching && <BoardActions />}
     </div>
