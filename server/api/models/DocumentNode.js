@@ -1,14 +1,18 @@
-// Node of the shared document tree: a folder, a markdown file, an image or a PDF, visible to every user.
+// Node of the shared document tree: a folder, a markdown file, or an uploaded image, PDF or HTML page, visible to every user.
 
 const Types = {
   FOLDER: 'folder',
   MARKDOWN: 'markdown',
   IMAGE: 'image',
   PDF: 'pdf',
+  HTML: 'html',
 };
+
+const STORED_FILE_TYPES = [Types.IMAGE, Types.PDF, Types.HTML];
 
 module.exports = {
   Types,
+  STORED_FILE_TYPES,
 
   attributes: {
     type: {

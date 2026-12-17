@@ -35,7 +35,7 @@ module.exports = {
 
     await Promise.all(
       deletedNodes
-        .filter(({ type }) => type === DocumentNode.Types.IMAGE || type === DocumentNode.Types.PDF)
+        .filter(({ type }) => DocumentNode.STORED_FILE_TYPES.includes(type))
         .map(({ id }) =>
           fileManager
             .deleteDir(`${sails.config.custom.documentFilesPathSegment}/${id}`)

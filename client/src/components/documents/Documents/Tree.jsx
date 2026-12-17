@@ -12,6 +12,7 @@ const ICON_BY_TYPE = {
   markdown: 'file alternate outline',
   image: 'file image outline',
   pdf: 'file pdf outline',
+  html: 'file code outline',
 };
 
 const DRAG_TYPE = 'application/x-planka-document-node';

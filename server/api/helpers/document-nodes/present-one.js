@@ -18,10 +18,9 @@ module.exports = {
 
     const item = {
       ...rest,
-      url:
-        record.type === DocumentNode.Types.IMAGE || record.type === DocumentNode.Types.PDF
-          ? `${sails.config.custom.baseUrl}/document-files/${record.id}/original.${record.extension}`
-          : null,
+      url: DocumentNode.STORED_FILE_TYPES.includes(record.type)
+        ? `${sails.config.custom.baseUrl}/document-files/${record.id}/original.${record.extension}`
+        : null,
     };
 
     if (inputs.withContent) {

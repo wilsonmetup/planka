@@ -11,6 +11,8 @@
 const path = require('path');
 const sails = require('sails');
 
+const { documentFileSecurityHeaders } = require('../utils/document-tree');
+
 // Remove prefix from urlPath, assuming completely matches a subpath of
 // urlPath. The result preserves query params and fragment if present
 //
@@ -77,7 +79,7 @@ const resolveStaticPathSegment = (baseSegment, urlPath) => {
   return { segment };
 };
 
-const serveStatic = async (prefix, getPathSegment, req, res) => {
+const serveStatic = async (prefix, getPathSegment, req, res, getExtraHeaders = () => ({})) => {
   // Custom config properties are not available when the routes config is
   // loaded, so resolve the target value just before serving the request.
   const pathSegment = getPathSegment();
@@ -115,6 +117,7 @@ const serveStatic = async (prefix, getPathSegment, req, res) => {
     // read as roughly a thousand years, and Firefox answers an out-of-range
     // max-age by discarding the whole directive - immutable with it.
     'Cache-Control': `private, max-age=${Math.floor((sails.config.http.cache || 0) / 1000)}, immutable`,
+    ...getExtraHeaders(filePathSegment),
   });
 
   readStream.on('error', () => {
@@ -141,7 +144,7 @@ const serveStatic = async (prefix, getPathSegment, req, res) => {
 // account or a changed password all kept working here for as long as the
 // signature lasted — a year by default. They now ask the same question the API
 // asks, through the same helper.
-const protectedStaticDirServer = (prefix, getPathSegment) => async (req, res, next) => {
+const protectedStaticDirServer = (prefix, getPathSegment, getExtraHeaders) => async (req, res, next) => {
   if (!req.url.startsWith(prefix)) {
     return next();
   }
@@ -161,7 +164,7 @@ const protectedStaticDirServer = (prefix, getPathSegment) => async (req, res, ne
     return res.sendStatus(401);
   }
 
-  return serveStatic(prefix, getPathSegment, req, res);
+  return serveStatic(prefix, getPathSegment, req, res, getExtraHeaders);
 };
 
 module.exports.routes = {
@@ -333,6 +336,7 @@ module.exports.routes = {
     fn: protectedStaticDirServer(
       '/document-files',
       () => sails.config.custom.documentFilesPathSegment,
+      documentFileSecurityHeaders,
     ),
     skipAssets: false,
   },

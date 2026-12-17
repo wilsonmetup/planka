@@ -22,6 +22,7 @@ const STATUS_LABELS = {
 };
 
 const VIEW_MODE_KEY = 'planka:documents:viewMode';
+const HTML_FRAME_SANDBOX = 'allow-scripts allow-forms allow-modals allow-popups';
 
 const Documents = React.memo(() => {
   const docs = useDocuments();
@@ -103,7 +104,7 @@ const Documents = React.memo(() => {
           <button
             type="button"
             className={styles.iconButton}
-            title="Carica immagini, PDF o file .md"
+            title="Carica immagini, PDF, pagine HTML o file .md"
             onClick={() => fileInputRef.current.click()}
           >
             <Icon fitted name="upload" />
@@ -112,7 +113,7 @@ const Documents = React.memo(() => {
             ref={fileInputRef}
             type="file"
             multiple
-            accept="image/png,image/jpeg,image/gif,image/webp,image/avif,application/pdf,.pdf,.md,.markdown,.txt"
+            accept="image/png,image/jpeg,image/gif,image/webp,image/avif,application/pdf,.pdf,text/html,.html,.htm,.md,.markdown,.txt"
             className={styles.hiddenInput}
             onChange={(event) => {
               docs.uploadFiles([...event.target.files], docs.targetFolderId);
@@ -144,7 +145,7 @@ const Documents = React.memo(() => {
           )}
         </div>
         <div className={styles.dropHint}>
-          Trascina immagini, PDF o file .md per caricarli in{' '}
+          Trascina immagini, PDF, HTML o file .md per caricarli in{' '}
           <strong>{targetFolder ? targetFolder.name : 'radice'}</strong>
         </div>
       </aside>
@@ -217,9 +218,14 @@ const Documents = React.memo(() => {
                 onSave={docs.saveFile}
                 onUploadImages={docs.uploadFiles}
               />
-            ) : activeNode.type === 'pdf' ? (
+            ) : activeNode.type === 'pdf' || activeNode.type === 'html' ? (
               <div className={styles.pdfView}>
-                <iframe src={activeNode.url} title={activeNode.name} className={styles.pdfFrame} />
+                <iframe
+                  src={activeNode.url}
+                  title={activeNode.name}
+                  className={styles.pdfFrame}
+                  sandbox={activeNode.type === 'html' ? HTML_FRAME_SANDBOX : undefined}
+                />
                 <div className={styles.pdfBar}>
                   <code className={styles.imageSnippet}>
                     [{activeNode.name}]({activeNode.url})
@@ -243,7 +249,7 @@ const Documents = React.memo(() => {
             <Icon name="file alternate outline" size="huge" />
             <p>Apri un file dall&apos;albero, oppure creane uno nuovo con «.md +».</p>
             <p className={styles.emptyHint}>
-              Nell&apos;editor puoi incollare (Ctrl+V) o trascinare immagini e PDF: vengono caricati
+              Nell&apos;editor puoi incollare (Ctrl+V) o trascinare immagini, PDF e pagine HTML: vengono caricati
               nella cartella del file. Ctrl+S salva, e il salvataggio parte comunque da solo.
             </p>
           </div>

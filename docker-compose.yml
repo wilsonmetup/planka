@@ -1,6 +1,6 @@
 services:
   planka:
-    image: planka-local:v0.1.1
+    image: planka-local:v0.1.2
     build:
       context: .
     restart: on-failure

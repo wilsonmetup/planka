@@ -38,7 +38,7 @@ const Editor = React.memo(({ node, file, viewMode, onChange, onSave, onUploadIma
       const uploaded = await onUploadImages(images, node.parentId);
 
       const snippet = uploaded
-        .filter((item) => item.type === 'image' || item.type === 'pdf')
+        .filter((item) => item.type !== 'folder' && item.type !== 'markdown')
         .map((item) =>
           item.type === 'image' ? `![${item.name}](${item.url})` : `[${item.name}](${item.url})`,
         )

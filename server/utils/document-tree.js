@@ -1,4 +1,4 @@
-// Pure rules of the shared document tree (folders, markdown files, images); see Obsidian: enviromentclaude-planka-documenti.
+// Pure rules of the shared document tree (folders, markdown, images, PDF, sandboxed HTML); see Obsidian: enviromentclaude-planka-documenti.
 
 const MAX_NAME_LENGTH = 255;
 const MARKDOWN_EXTENSION_REGEX = /\.md$/i;
@@ -78,10 +78,27 @@ const UPLOAD_BY_MIME_TYPE = {
   'application/pdf': { type: 'pdf', extension: 'pdf' },
 };
 
-const classifyUpload = (mimeType) =>
-  Object.prototype.hasOwnProperty.call(UPLOAD_BY_MIME_TYPE, mimeType)
-    ? { ...UPLOAD_BY_MIME_TYPE[mimeType] }
-    : null;
+const HTML_FILE_NAME_REGEX = /\.html?$/i;
+const HTML_UPLOAD = { type: 'html', extension: 'html', mimeType: 'text/html' };
+
+const classifyUpload = (detectedMimeType, fileName) => {
+  if (Object.prototype.hasOwnProperty.call(UPLOAD_BY_MIME_TYPE, detectedMimeType)) {
+    return { ...UPLOAD_BY_MIME_TYPE[detectedMimeType], mimeType: detectedMimeType };
+  }
+
+  if (!detectedMimeType && HTML_FILE_NAME_REGEX.test(`${fileName || ''}`)) {
+    return { ...HTML_UPLOAD };
+  }
+
+  return null;
+};
+
+const SANDBOX_POLICY = 'sandbox allow-scripts allow-forms allow-modals allow-popups';
+
+const documentFileSecurityHeaders = (filePathSegment) => ({
+  'X-Content-Type-Options': 'nosniff',
+  ...(/\.pdf$/i.test(filePathSegment) ? {} : { 'Content-Security-Policy': SANDBOX_POLICY }),
+});
 
 module.exports = {
   collectSubtreeIds,
@@ -89,4 +106,5 @@ module.exports = {
   normalizeNodeName,
   hasSiblingNamed,
   classifyUpload,
+  documentFileSecurityHeaders,
 };

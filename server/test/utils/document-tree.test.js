@@ -6,6 +6,7 @@ const {
   normalizeNodeName,
   hasSiblingNamed,
   classifyUpload,
+  documentFileSecurityHeaders,
 } = require('../../utils/document-tree');
 
 const NODES = [
@@ -112,19 +113,73 @@ describe('document tree', () => {
 
   describe('classifyUpload', () => {
     it('accepts raster images with their extension', () => {
-      expect(classifyUpload('image/png')).to.deep.equal({ type: 'image', extension: 'png' });
-      expect(classifyUpload('image/jpeg')).to.deep.equal({ type: 'image', extension: 'jpg' });
-      expect(classifyUpload('image/webp')).to.deep.equal({ type: 'image', extension: 'webp' });
+      expect(classifyUpload('image/png', 'a.png')).to.deep.equal({
+        type: 'image',
+        extension: 'png',
+        mimeType: 'image/png',
+      });
+      expect(classifyUpload('image/jpeg', 'a.jpg')).to.deep.equal({
+        type: 'image',
+        extension: 'jpg',
+        mimeType: 'image/jpeg',
+      });
+      expect(classifyUpload('image/webp', 'a.webp')).to.deep.equal({
+        type: 'image',
+        extension: 'webp',
+        mimeType: 'image/webp',
+      });
     });
 
     it('accepts pdf documents', () => {
-      expect(classifyUpload('application/pdf')).to.deep.equal({ type: 'pdf', extension: 'pdf' });
+      expect(classifyUpload('application/pdf', 'a.pdf')).to.deep.equal({
+        type: 'pdf',
+        extension: 'pdf',
+        mimeType: 'application/pdf',
+      });
     });
 
-    it('refuses svg, html and unknown types', () => {
-      expect(classifyUpload('image/svg+xml')).to.equal(null);
-      expect(classifyUpload('text/html')).to.equal(null);
-      expect(classifyUpload(undefined)).to.equal(null);
+    it('accepts html pages by name when the content is not a known binary', () => {
+      const html = { type: 'html', extension: 'html', mimeType: 'text/html' };
+
+      expect(classifyUpload(undefined, 'report.html')).to.deep.equal(html);
+      expect(classifyUpload(undefined, 'REPORT.HTM')).to.deep.equal(html);
+    });
+
+    it('classifies by content, not by name, when the content is a known binary', () => {
+      expect(classifyUpload('image/png', 'fake.html')).to.deep.include({ type: 'image' });
+      expect(classifyUpload('application/zip', 'fake.html')).to.equal(null);
+    });
+
+    it('refuses svg and unknown types', () => {
+      expect(classifyUpload('image/svg+xml', 'a.svg')).to.equal(null);
+      expect(classifyUpload(undefined, 'notes.txt')).to.equal(null);
+      expect(classifyUpload(undefined, 'page.html.exe')).to.equal(null);
+      expect(classifyUpload(undefined, undefined)).to.equal(null);
+    });
+  });
+
+  describe('documentFileSecurityHeaders', () => {
+    it('sandboxes html pages into an opaque origin, scripts allowed but no same-origin', () => {
+      const headers = documentFileSecurityHeaders('document-files/1/original.html');
+
+      expect(headers['X-Content-Type-Options']).to.equal('nosniff');
+      expect(headers['Content-Security-Policy']).to.match(/^sandbox /);
+      expect(headers['Content-Security-Policy']).to.include('allow-scripts');
+      expect(headers['Content-Security-Policy']).not.to.include('allow-same-origin');
+      expect(headers['Content-Security-Policy']).not.to.include('allow-top-navigation');
+    });
+
+    it('sandboxes images too', () => {
+      expect(documentFileSecurityHeaders('document-files/1/original.png')).to.have.property(
+        'Content-Security-Policy',
+      );
+    });
+
+    it('leaves pdf unsandboxed, because the browser viewer refuses sandboxed pdf', () => {
+      const headers = documentFileSecurityHeaders('document-files/1/original.pdf');
+
+      expect(headers).not.to.have.property('Content-Security-Policy');
+      expect(headers['X-Content-Type-Options']).to.equal('nosniff');
     });
   });
 });

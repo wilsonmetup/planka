@@ -17,7 +17,7 @@ const Errors = {
     noFileWasUploaded: 'No file was uploaded',
   },
   FILE_TYPE_NOT_ALLOWED: {
-    fileTypeNotAllowed: 'Only images and PDF files are allowed',
+    fileTypeNotAllowed: 'Only images, PDF and HTML files are allowed',
   },
   INVALID_NAME: {
     invalidName: 'Invalid name',
@@ -92,14 +92,14 @@ module.exports = {
 
     const file = _.last(files);
     const fileType = await fileTypeFromFile(file.fd);
-    const upload = fileType && classifyUpload(fileType.mime);
+    const upload = classifyUpload(fileType && fileType.mime, file.filename);
 
     if (!upload) {
       await rimraf(file.fd);
       throw Errors.FILE_TYPE_NOT_ALLOWED;
     }
 
-    const { type, extension } = upload;
+    const { type, extension, mimeType } = upload;
     const normalizedName = normalizeNodeName(file.filename || `file.${extension}`, type);
 
     if (!normalizedName) {
@@ -112,7 +112,7 @@ module.exports = {
       type,
       extension,
       name: buildFreeName(nodes, parentId, normalizedName),
-      mimeType: fileType.mime,
+      mimeType,
       size: `${file.size}`,
       createdByUserId: currentUser.id,
     });
@@ -123,7 +123,7 @@ module.exports = {
       await fileManager.move(
         file.fd,
         `${sails.config.custom.documentFilesPathSegment}/${node.id}/original.${extension}`,
-        fileType.mime,
+        mimeType,
       );
     } catch (error) {
       sails.log.warn(error.stack);

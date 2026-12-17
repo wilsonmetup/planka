@@ -14,7 +14,7 @@ import {
 
 const EXPANDED_KEY = 'planka:documents:expanded';
 const MARKDOWN_FILE_REGEX = /\.(md|markdown|txt)$/i;
-const PDF_FILE_REGEX = /\.pdf$/i;
+const STORED_FILE_REGEX = /\.(pdf|html?)$/i;
 
 const readExpanded = () => {
   try {
@@ -286,7 +286,7 @@ export default function useDocuments() {
           if (
             file.type.startsWith('image/') ||
             file.type === 'application/pdf' ||
-            PDF_FILE_REGEX.test(file.name)
+            STORED_FILE_REGEX.test(file.name)
           ) {
             // eslint-disable-next-line no-await-in-loop
             const { item } = await uploadDocumentFile(accessToken, parentId, file);
@@ -303,7 +303,7 @@ export default function useDocuments() {
             });
             uploaded.push(item);
           } else {
-            fail({ message: `«${file.name}»: sono ammessi solo immagini, PDF e file .md` });
+            fail({ message: `«${file.name}»: sono ammessi solo immagini, PDF, HTML e file .md` });
           }
         } catch (err) {
           fail(err);
