@@ -21,14 +21,16 @@ const Fixed = React.memo(() => {
   const { projectId } = useSelector(selectors.selectPath);
   const board = useSelector(selectors.selectCurrentBoard);
   const pathsMatch = useSelector(selectors.selectPathsMatch);
-  const isDocuments = !!pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS;
+  const isFullPage =
+    !!pathsMatch &&
+    [Paths.DOCUMENTS, Paths.GUIDES, Paths.GUIDE_PAGES].includes(pathsMatch.pattern.path);
 
   return (
     <div className={styles.wrapper}>
       <Header />
       <PromoBanner />
-      {!isDocuments && <Favorites />}
-      {projectId === undefined && !isDocuments && <HomeActions />}
+      {!isFullPage && <Favorites />}
+      {projectId === undefined && !isFullPage && <HomeActions />}
       {projectId && <Project />}
       {board && !board.isFetching && <BoardActions />}
     </div>

@@ -1,0 +1,56 @@
+const { idInput } = require('../../../utils/inputs');
+
+const Errors = {
+  PAGE_NOT_FOUND: {
+    pageNotFound: 'Page not found',
+  },
+};
+
+module.exports = {
+  inputs: {
+    id: {
+      ...idInput,
+      required: true,
+    },
+  },
+
+  exits: {
+    pageNotFound: {
+      responseType: 'notFound',
+    },
+  },
+
+  async fn(inputs) {
+    const { currentUser } = this.req;
+
+    const page = await GuidePage.qm.getOneById(inputs.id);
+
+    if (!page) {
+      throw Errors.PAGE_NOT_FOUND;
+    }
+
+    const versions = await GuidePageVersion.qm.getByPageId(page.id);
+    const comments = await GuideComment.qm.getByPageId(page.id);
+    const pageCards = await GuidePageCard.qm.getByPageId(page.id);
+
+    const cards = await sails.helpers.guides.getVisibleCards(
+      pageCards.map(({ cardId }) => cardId),
+      currentUser,
+    );
+
+    const userIds = _.uniq(_.compact(_.map([...versions, ...comments], 'userId')));
+    const users = userIds.length > 0 ? await User.qm.getByIds(userIds) : [];
+
+    return {
+      item: page,
+      included: {
+        cards,
+        comments,
+        versions: versions.map((version) => _.omit(version, 'content')),
+        users: sails.helpers.users
+          .presentMany(users, currentUser)
+          .map((user) => _.pick(user, ['id', 'name', 'avatar'])),
+      },
+    };
+  },
+};

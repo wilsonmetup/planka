@@ -1,0 +1,679 @@
+:global(#app) {
+  .wrapper {
+    --guide-bg: #22252a;
+    --guide-side: #2c333a;
+    --guide-surface: #22272b;
+    --guide-line: #38414a;
+    --guide-text: #dee4ea;
+    --guide-muted: #9fadbc;
+    --guide-selected: #2f4a5e;
+    --guide-accent: #79b8ff;
+    --guide-on-accent: #1b1d20;
+    --guide-code: #1b1f23;
+    --guide-warn: #e2b340;
+    --guide-danger: #ff8a78;
+
+    background: var(--guide-bg);
+    color: var(--guide-text);
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: 270px minmax(0, 1fr) 260px;
+    height: 100%;
+    line-height: 1.6;
+    min-height: 0;
+    position: relative;
+    width: 100%;
+
+    button,
+    input,
+    select {
+      font: inherit;
+
+      &:focus-visible {
+        outline: 2px solid var(--guide-accent);
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  .muted {
+    color: var(--guide-muted);
+    font-size: 13px;
+  }
+
+  .button,
+  .buttonPrimary {
+    background: var(--guide-side);
+    border: 1px solid var(--guide-line);
+    border-radius: 4px;
+    color: inherit;
+    cursor: pointer;
+    flex: 0 0 auto;
+    padding: 4px 12px;
+    white-space: nowrap;
+
+    &:hover {
+      border-color: var(--guide-accent);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+  }
+
+  .buttonPrimary {
+    background: var(--guide-accent);
+    border-color: var(--guide-accent);
+    color: var(--guide-on-accent);
+    font-weight: 700;
+  }
+
+  .iconButton {
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    color: var(--guide-muted);
+    cursor: pointer;
+    flex: 0 0 auto;
+    padding: 5px 7px;
+
+    &:hover {
+      background: var(--guide-surface);
+      color: var(--guide-text);
+    }
+  }
+
+  .linkButton {
+    background: none;
+    border: 0;
+    color: var(--guide-danger);
+    cursor: pointer;
+    margin-top: 32px;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  .input,
+  .select,
+  .spaceSelect {
+    background: var(--guide-surface);
+    border: 1px solid var(--guide-line);
+    border-radius: 4px;
+    color: inherit;
+    min-width: 0;
+    padding: 5px 10px;
+    width: 100%;
+
+    &::placeholder {
+      color: var(--guide-muted);
+      opacity: 1;
+    }
+  }
+
+  .inlineForm {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .fieldError {
+    color: var(--guide-danger);
+    font-size: 13px;
+    margin: 6px 0 0;
+  }
+
+  .sidebar {
+    background: var(--guide-side);
+    border-right: 1px solid var(--guide-line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 12px;
+
+    .button {
+      background: var(--guide-surface);
+    }
+  }
+
+  .sidebarToggle {
+    display: none;
+  }
+
+  .spaceRow {
+    display: flex;
+    gap: 4px;
+  }
+
+  .spaceSelect {
+    font-weight: 700;
+    padding: 7px 8px;
+  }
+
+  .tree {
+    flex: 1 1 auto;
+    margin: 4px -6px 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 2px;
+  }
+
+  .treeList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    .treeList {
+      padding-left: 16px;
+    }
+  }
+
+  .treeRow {
+    align-items: flex-start;
+    display: flex;
+  }
+
+  .caret {
+    background: none;
+    border: 0;
+    color: var(--guide-muted);
+    cursor: pointer;
+    flex: 0 0 18px;
+    height: 32px;
+    padding: 0;
+    text-align: center;
+
+    &:empty {
+      cursor: default;
+    }
+  }
+
+  .treeLink {
+    border-radius: 4px;
+    color: var(--guide-text);
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 4px 8px;
+
+    &:hover {
+      background: var(--guide-surface);
+      color: var(--guide-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--guide-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  .treeLinkActive,
+  .treeLinkActive:hover {
+    background: var(--guide-selected);
+    font-weight: 700;
+  }
+
+  .hint {
+    color: var(--guide-muted);
+    padding: 4px 8px;
+  }
+
+  .sidebarActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .notice {
+    color: var(--guide-muted);
+    font-size: 12px;
+    margin: 0;
+  }
+
+  .main {
+    min-width: 0;
+    overflow: auto;
+    padding: 20px 48px 60px;
+  }
+
+  .mainWide {
+    grid-column: 2 / -1;
+  }
+
+  .loader {
+    margin-top: 80px;
+  }
+
+  .empty {
+    max-width: 560px;
+    padding: 64px 48px;
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.25;
+      margin: 0 0 12px;
+      text-wrap: balance;
+    }
+  }
+
+  .bar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .breadcrumbs {
+    color: var(--guide-muted);
+    flex: 1 1 200px;
+    font-size: 13px;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+
+  .article,
+  .comments {
+    max-width: 760px;
+  }
+
+  .title {
+    font-size: 32px;
+    line-height: 1.2;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .byline {
+    align-items: center;
+    color: var(--guide-muted);
+    display: flex;
+    font-size: 13px;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .avatar {
+    background: #33506b;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-grid;
+    flex: 0 0 28px;
+    font-size: 12px;
+    font-weight: 700;
+    height: 28px;
+    object-fit: cover;
+    place-items: center;
+    width: 28px;
+  }
+
+  .wrapper :global(.g-root) {
+    --g-color-base-background: var(--guide-bg);
+
+    background: none;
+    color: inherit;
+  }
+
+  .body,
+  .editor {
+    :global(.yfm) {
+      --yfm-color-accent: var(--guide-accent) !important;
+      --yfm-color-link: var(--guide-accent) !important;
+      --yfm-color-text: var(--guide-text) !important;
+
+      color: var(--guide-text);
+
+      h1,
+      h2,
+      h3 {
+        color: var(--guide-text);
+        scroll-margin-top: 20px;
+      }
+
+      img {
+        height: auto;
+        max-width: 100%;
+      }
+
+      table {
+        color: inherit;
+      }
+
+      th {
+        background: var(--guide-side);
+      }
+
+      th,
+      td {
+        border-color: var(--guide-line);
+      }
+
+      pre,
+      code,
+      :global(.hljs) {
+        background: var(--guide-code);
+        color: var(--guide-text);
+      }
+    }
+  }
+
+  .editor {
+    max-width: 900px;
+
+    :global {
+      .g-md-markup-editor__editor,
+      .g-md-wysiwyg-editor__editor {
+        background: var(--guide-surface);
+        min-height: 50vh;
+      }
+
+      .g-md-markup-editor__toolbar,
+      .g-md-wysiwyg-editor__toolbar {
+        background: var(--guide-side);
+      }
+    }
+  }
+
+  .titleInput {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--guide-line);
+    color: inherit;
+    font-size: 32px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    margin: 12px 0 16px;
+    padding: 4px 0;
+    width: 100%;
+  }
+
+  .parentField {
+    align-items: center;
+    color: var(--guide-muted);
+    display: flex;
+    flex: 1 1 220px;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .select {
+    color: var(--guide-text);
+    max-width: 280px;
+  }
+
+  .conflict {
+    align-items: center;
+    background: var(--guide-side);
+    border: 1px solid var(--guide-warn);
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 12px;
+    padding: 10px 14px;
+  }
+
+  .versions {
+    background: var(--guide-surface);
+    border: 1px solid var(--guide-line);
+    border-radius: 4px;
+    margin-top: 12px;
+    max-width: 760px;
+    padding: 8px;
+  }
+
+  .versionList {
+    list-style: none;
+    margin: 0;
+    max-height: 220px;
+    overflow: auto;
+    padding: 2px;
+
+    & + .button {
+      margin: 8px 2px 2px;
+    }
+  }
+
+  .version {
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    justify-content: space-between;
+    padding: 5px 10px;
+    text-align: left;
+    width: 100%;
+
+    &:hover {
+      background: var(--guide-side);
+    }
+  }
+
+  .versionActive,
+  .versionActive:hover {
+    background: var(--guide-selected);
+  }
+
+  .comments {
+    border-top: 1px solid var(--guide-line);
+    margin-top: 40px;
+    padding-top: 16px;
+  }
+
+  .commentsTitle {
+    font-size: 18px;
+    margin: 0 0 12px;
+  }
+
+  .commentList {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+
+  .comment {
+    display: flex;
+    gap: 12px;
+    margin: 0 0 14px;
+  }
+
+  .commentBody {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    p {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+
+  .aside {
+    border-left: 1px solid var(--guide-line);
+    min-width: 0;
+    overflow: auto;
+    padding: 24px 16px;
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0 0 8px;
+      padding: 0;
+    }
+  }
+
+  .asideTitle {
+    font-size: 14px;
+    margin: 0 0 8px;
+  }
+
+  .tocLink {
+    background: none;
+    border: 0;
+    border-left: 2px solid var(--guide-line);
+    color: var(--guide-muted);
+    cursor: pointer;
+    padding: 4px 12px;
+    text-align: left;
+    width: 100%;
+
+    &:hover {
+      color: var(--guide-text);
+    }
+  }
+
+  .tocLinkNested {
+    padding-left: 24px;
+  }
+
+  .tocLinkActive {
+    border-color: var(--guide-accent);
+    color: var(--guide-text);
+  }
+
+  .card {
+    align-items: flex-start;
+    background: var(--guide-surface);
+    border: 1px solid var(--guide-line);
+    border-radius: 4px;
+    display: flex;
+    margin-bottom: 6px;
+  }
+
+  .cardLink {
+    color: var(--guide-text);
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 6px 10px;
+
+    &:hover {
+      color: var(--guide-accent);
+    }
+
+    span {
+      display: block;
+    }
+  }
+
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .label {
+    background: var(--guide-selected);
+    border-radius: 4px;
+    display: flex;
+
+    button {
+      background: none;
+      border: 0;
+      color: var(--guide-text);
+      cursor: pointer;
+      padding: 2px 6px 2px 8px;
+    }
+  }
+
+  .error {
+    align-items: center;
+    background: var(--guide-surface);
+    border: 1px solid var(--guide-danger);
+    border-radius: 4px;
+    bottom: 16px;
+    display: flex;
+    gap: 12px;
+    padding: 10px 14px;
+    position: absolute;
+    right: 16px;
+    z-index: 10;
+
+    button {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+  }
+
+  @media only screen and (width < 1100px) {
+    .wrapper {
+      display: block;
+      overflow: auto;
+    }
+
+    .sidebarToggle {
+      background: var(--guide-side);
+      border: 0;
+      border-bottom: 1px solid var(--guide-line);
+      color: inherit;
+      cursor: pointer;
+      display: block;
+      padding: 10px 16px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .sidebar {
+      border: 0;
+      border-bottom: 1px solid var(--guide-line);
+      display: none;
+    }
+
+    .sidebarOpen {
+      display: flex;
+    }
+
+    .tree {
+      max-height: 50vh;
+    }
+
+    .main {
+      overflow: visible;
+      padding: 16px 16px 32px;
+    }
+
+    .aside {
+      border-left: 0;
+      border-top: 1px solid var(--guide-line);
+      padding: 24px 16px;
+    }
+
+    .empty {
+      padding: 32px 16px;
+    }
+
+    .title,
+    .titleInput {
+      font-size: 26px !important;
+    }
+  }
+}
+
+:global(html[data-theme='light'] #app) {
+  .wrapper {
+    --guide-bg: #f4f5f7;
+    --guide-side: #eef1f4;
+    --guide-surface: #ffffff;
+    --guide-line: #d5dbe1;
+    --guide-text: #172b4d;
+    --guide-muted: #54657a;
+    --guide-selected: #d6e6f5;
+    --guide-accent: #0b62b8;
+    --guide-on-accent: #ffffff;
+    --guide-code: #e9edf1;
+    --guide-warn: #8a5a00;
+    --guide-danger: #b3321f;
+  }
+}

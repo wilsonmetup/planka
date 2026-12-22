@@ -18,6 +18,7 @@ import GhostError from '../GhostError';
 import Board from '../../boards/Board';
 import AddBoardStep from '../../boards/AddBoardStep';
 import Documents from '../../documents/Documents';
+import Guides from '../../guides/Guides';
 import Paths from '../../../constants/Paths';
 
 import styles from './Static.module.scss';
@@ -52,6 +53,9 @@ const Static = React.memo(() => {
   } else if (pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS) {
     wrapperClassNames = [styles.wrapperDocuments, styles.wrapperFlex];
     contentNode = <Documents />;
+  } else if (pathsMatch && [Paths.GUIDES, Paths.GUIDE_PAGES].includes(pathsMatch.pattern.path)) {
+    wrapperClassNames = [styles.wrapperDocuments, styles.wrapperFlex];
+    contentNode = <Guides pageId={pathsMatch.params.id} />;
   } else if (projectId === undefined) {
     wrapperClassNames = [isFavoritesActive && styles.wrapperWithFavorites, styles.wrapperVertical];
     contentNode = <Home />;

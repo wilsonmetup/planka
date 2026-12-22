@@ -144,28 +144,29 @@ const serveStatic = async (prefix, getPathSegment, req, res, getExtraHeaders = (
 // account or a changed password all kept working here for as long as the
 // signature lasted — a year by default. They now ask the same question the API
 // asks, through the same helper.
-const protectedStaticDirServer = (prefix, getPathSegment, getExtraHeaders) => async (req, res, next) => {
-  if (!req.url.startsWith(prefix)) {
-    return next();
-  }
+const protectedStaticDirServer =
+  (prefix, getPathSegment, getExtraHeaders) => async (req, res, next) => {
+    if (!req.url.startsWith(prefix)) {
+      return next();
+    }
 
-  const { accessToken, httpOnlyToken } = req.cookies;
+    const { accessToken, httpOnlyToken } = req.cookies;
 
-  if (!accessToken) {
-    return res.sendStatus(401);
-  }
+    if (!accessToken) {
+      return res.sendStatus(401);
+    }
 
-  const sessionAndUser = await sails.helpers.utils.resolveAccessToken.with({
-    accessToken,
-    httpOnlyToken: httpOnlyToken || null,
-  });
+    const sessionAndUser = await sails.helpers.utils.resolveAccessToken.with({
+      accessToken,
+      httpOnlyToken: httpOnlyToken || null,
+    });
 
-  if (!sessionAndUser) {
-    return res.sendStatus(401);
-  }
+    if (!sessionAndUser) {
+      return res.sendStatus(401);
+    }
 
-  return serveStatic(prefix, getPathSegment, req, res, getExtraHeaders);
-};
+    return serveStatic(prefix, getPathSegment, req, res, getExtraHeaders);
+  };
 
 module.exports.routes = {
   'GET /api/bootstrap': 'bootstrap/show',
@@ -219,6 +220,21 @@ module.exports.routes = {
   'GET /api/document-nodes/:id': 'document-nodes/show',
   'PATCH /api/document-nodes/:id': 'document-nodes/update',
   'DELETE /api/document-nodes/:id': 'document-nodes/delete',
+
+  'GET /api/guide-spaces': 'guide-spaces/index',
+  'POST /api/guide-spaces': 'guide-spaces/create',
+  'PATCH /api/guide-spaces/:id': 'guide-spaces/update',
+  'DELETE /api/guide-spaces/:id': 'guide-spaces/delete',
+  'POST /api/guide-spaces/:spaceId/pages': 'guide-pages/create',
+  'GET /api/guide-pages/:id': 'guide-pages/show',
+  'PATCH /api/guide-pages/:id': 'guide-pages/update',
+  'DELETE /api/guide-pages/:id': 'guide-pages/delete',
+  'GET /api/guide-pages/:id/versions/:number': 'guide-pages/show-version',
+  'PUT /api/guide-pages/:id/cards/:cardId': 'guide-pages/link-card',
+  'DELETE /api/guide-pages/:id/cards/:cardId': 'guide-pages/unlink-card',
+  'POST /api/guide-pages/:pageId/comments': 'guide-comments/create',
+  'DELETE /api/guide-comments/:id': 'guide-comments/delete',
+  'POST /api/guide-images': 'guide-pages/create-image',
 
   'POST /api/projects/:projectId/background-images': 'background-images/create',
   'DELETE /api/background-images/:id': 'background-images/delete',

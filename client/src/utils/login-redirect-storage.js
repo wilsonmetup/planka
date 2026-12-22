@@ -20,7 +20,14 @@ const KEY = 'planka:loginRedirect';
 // Restorable destinations only: the ones Root renders and the core fetch can
 // resolve from the path. /login would loop, and the root path is where a login
 // lands anyway.
-const RESTORABLE_PATHS = [Paths.PROJECTS, Paths.BOARDS, Paths.CARDS, Paths.DOCUMENTS];
+const RESTORABLE_PATHS = [
+  Paths.PROJECTS,
+  Paths.BOARDS,
+  Paths.CARDS,
+  Paths.DOCUMENTS,
+  Paths.GUIDES,
+  Paths.GUIDE_PAGES,
+];
 
 const isRestorable = (location) => {
   if (typeof location !== 'string' || location[0] !== '/') {

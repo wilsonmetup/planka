@@ -37,6 +37,8 @@ function Root({ store, history }) {
               <Route path={Paths.BOARDS} element={<Core />} />
               <Route path={Paths.CARDS} element={<Core />} />
               <Route path={Paths.DOCUMENTS} element={<Core />} />
+              <Route path={Paths.GUIDES} element={<Core />} />
+              <Route path={Paths.GUIDE_PAGES} element={<Core />} />
               <Route path="*" element={<GhostError />} />
             </Routes>
           </ToasterProvider>

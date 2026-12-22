@@ -58,6 +58,8 @@ export function* handleLocationChange() {
     case Paths.BOARDS:
     case Paths.CARDS:
     case Paths.DOCUMENTS:
+    case Paths.GUIDES:
+    case Paths.GUIDE_PAGES:
       yield call(goToLogin);
 
       break;

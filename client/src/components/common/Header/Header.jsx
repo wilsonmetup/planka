@@ -77,6 +77,8 @@ const Header = React.memo(() => {
   const theme = useTheme();
   const pathsMatch = useSelector(selectors.selectPathsMatch);
   const isDocumentsActive = !!pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS;
+  const isGuidesActive =
+    !!pathsMatch && [Paths.GUIDES, Paths.GUIDE_PAGES].includes(pathsMatch.pattern.path);
 
   const dispatch = useDispatch();
   const [t] = useTranslation();
@@ -175,6 +177,20 @@ const Header = React.memo(() => {
                 fitted
                 name="file alternate outline"
                 className={classNames(isDocumentsActive && styles.itemIconEnabled)}
+              />
+            </Menu.Item>
+          </Tooltip>
+          <Tooltip content="Guide">
+            <Menu.Item
+              as={Link}
+              to={Paths.GUIDES}
+              aria-label="Guide"
+              className={classNames(styles.item, styles.itemHoverable)}
+            >
+              <Icon
+                fitted
+                name="book"
+                className={classNames(isGuidesActive && styles.itemIconEnabled)}
               />
             </Menu.Item>
           </Tooltip>

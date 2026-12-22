@@ -11,6 +11,8 @@ const PROJECTS = `${Config.BASE_PATH}/projects/:id`;
 const BOARDS = `${Config.BASE_PATH}/boards/:id`;
 const CARDS = `${Config.BASE_PATH}/cards/:id`;
 const DOCUMENTS = `${Config.BASE_PATH}/documents`;
+const GUIDES = `${Config.BASE_PATH}/guides`;
+const GUIDE_PAGES = `${Config.BASE_PATH}/guides/:id`;
 
 export default {
   ROOT,
@@ -19,4 +21,6 @@ export default {
   BOARDS,
   CARDS,
   DOCUMENTS,
+  GUIDES,
+  GUIDE_PAGES,
 };

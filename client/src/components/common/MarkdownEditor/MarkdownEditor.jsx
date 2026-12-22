@@ -58,7 +58,17 @@ const fileUploadHandler = async (file) => {
 
 const MarkdownEditor = React.forwardRef(
   (
-    { defaultValue, defaultMode, isError, onChange, onSubmit, onCancel, onModeChange, ...props },
+    {
+      defaultValue,
+      defaultMode,
+      isError,
+      onChange,
+      onSubmit,
+      onCancel,
+      onModeChange,
+      onFileUpload,
+      ...props
+    },
     ref,
   ) => {
     const wrapperRef = useRef(null);
@@ -83,7 +93,7 @@ const MarkdownEditor = React.forwardRef(
         linkifyTlds: null,
       },
       handlers: {
-        uploadFile: fileUploadHandler,
+        uploadFile: onFileUpload || fileUploadHandler,
       },
       wysiwygConfig: {
         extensionOptions: {
@@ -175,12 +185,14 @@ MarkdownEditor.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
   onModeChange: PropTypes.func,
+  onFileUpload: PropTypes.func,
 };
 
 MarkdownEditor.defaultProps = {
   defaultMode: EditorModes.WYSIWYG,
   isError: false,
   onModeChange: undefined,
+  onFileUpload: undefined,
 };
 
 export default React.memo(MarkdownEditor);
