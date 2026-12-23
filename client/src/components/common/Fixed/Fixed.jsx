@@ -23,7 +23,9 @@ const Fixed = React.memo(() => {
   const pathsMatch = useSelector(selectors.selectPathsMatch);
   const isFullPage =
     !!pathsMatch &&
-    [Paths.DOCUMENTS, Paths.GUIDES, Paths.GUIDE_PAGES].includes(pathsMatch.pattern.path);
+    [Paths.DOCUMENTS, Paths.GUIDES, Paths.GUIDE_PAGES, Paths.GIT, Paths.GIT_COMMITS].includes(
+      pathsMatch.pattern.path,
+    );
 
   return (
     <div className={styles.wrapper}>

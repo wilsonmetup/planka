@@ -79,6 +79,8 @@ const Header = React.memo(() => {
   const isDocumentsActive = !!pathsMatch && pathsMatch.pattern.path === Paths.DOCUMENTS;
   const isGuidesActive =
     !!pathsMatch && [Paths.GUIDES, Paths.GUIDE_PAGES].includes(pathsMatch.pattern.path);
+  const isGitActive =
+    !!pathsMatch && [Paths.GIT, Paths.GIT_COMMITS].includes(pathsMatch.pattern.path);
 
   const dispatch = useDispatch();
   const [t] = useTranslation();
@@ -191,6 +193,20 @@ const Header = React.memo(() => {
                 fitted
                 name="book"
                 className={classNames(isGuidesActive && styles.itemIconEnabled)}
+              />
+            </Menu.Item>
+          </Tooltip>
+          <Tooltip content="Git">
+            <Menu.Item
+              as={Link}
+              to={Paths.GIT}
+              aria-label="Git"
+              className={classNames(styles.item, styles.itemHoverable)}
+            >
+              <Icon
+                fitted
+                name="code branch"
+                className={classNames(isGitActive && styles.itemIconEnabled)}
               />
             </Menu.Item>
           </Tooltip>

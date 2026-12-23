@@ -12,6 +12,7 @@ import GridProjectsView from './GridProjectsView';
 import GroupedProjectsView from './GroupedProjectsView';
 import DocumentsSection from './DocumentsSection';
 import GuidesSection from './GuidesSection';
+import GitSection from './GitSection';
 
 import styles from './Home.module.scss';
 
@@ -36,6 +37,7 @@ const Home = React.memo(() => {
       <View />
       <DocumentsSection />
       <GuidesSection />
+      <GitSection />
     </div>
   );
 });

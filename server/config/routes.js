@@ -236,6 +236,15 @@ module.exports.routes = {
   'DELETE /api/guide-comments/:id': 'guide-comments/delete',
   'POST /api/guide-images': 'guide-pages/create-image',
 
+  'GET /api/git-repositories': 'git-repositories/index',
+  'POST /api/git-repositories': 'git-repositories/create',
+  'DELETE /api/git-repositories/:id': 'git-repositories/delete',
+  'GET /api/git-repositories/:id/commits': 'git-commits/index',
+  'GET /api/git-repositories/:id/commits/:hash': 'git-commits/show',
+  'GET /api/git-repositories/:id/commits/:hash/patch': 'git-commits/show-patch',
+  'POST /api/git-repositories/:id/commits/:hash/comments': 'git-comments/create',
+  'DELETE /api/git-comments/:id': 'git-comments/delete',
+
   'POST /api/projects/:projectId/background-images': 'background-images/create',
   'DELETE /api/background-images/:id': 'background-images/delete',
 

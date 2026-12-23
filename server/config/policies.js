@@ -27,6 +27,9 @@ module.exports.policies = {
   'webhooks/update': ['is-authenticated', 'is-external', 'is-admin'],
   'webhooks/delete': ['is-authenticated', 'is-external', 'is-admin'],
 
+  'git-repositories/create': ['is-authenticated', 'is-external', 'is-admin'],
+  'git-repositories/delete': ['is-authenticated', 'is-external', 'is-admin'],
+
   'access-tokens/delete': ['is-authenticated', 'is-external', 'is-session'],
 
   'users/index': 'is-authenticated',

@@ -60,6 +60,8 @@ export function* handleLocationChange() {
     case Paths.DOCUMENTS:
     case Paths.GUIDES:
     case Paths.GUIDE_PAGES:
+    case Paths.GIT:
+    case Paths.GIT_COMMITS:
       yield call(goToLogin);
 
       break;

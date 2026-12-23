@@ -39,6 +39,8 @@ function Root({ store, history }) {
               <Route path={Paths.DOCUMENTS} element={<Core />} />
               <Route path={Paths.GUIDES} element={<Core />} />
               <Route path={Paths.GUIDE_PAGES} element={<Core />} />
+              <Route path={Paths.GIT} element={<Core />} />
+              <Route path={Paths.GIT_COMMITS} element={<Core />} />
               <Route path="*" element={<GhostError />} />
             </Routes>
           </ToasterProvider>

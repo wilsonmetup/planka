@@ -1,4 +1,4 @@
-// Small fetch wrapper shared by the local sections (Document and Guide).
+// Small fetch wrapper shared by the local sections (Document, Guide and Git).
 
 import Config from '../constants/Config';
 

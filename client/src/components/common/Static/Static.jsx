@@ -19,6 +19,7 @@ import Board from '../../boards/Board';
 import AddBoardStep from '../../boards/AddBoardStep';
 import Documents from '../../documents/Documents';
 import Guides from '../../guides/Guides';
+import Git from '../../git/Git';
 import Paths from '../../../constants/Paths';
 
 import styles from './Static.module.scss';
@@ -56,6 +57,9 @@ const Static = React.memo(() => {
   } else if (pathsMatch && [Paths.GUIDES, Paths.GUIDE_PAGES].includes(pathsMatch.pattern.path)) {
     wrapperClassNames = [styles.wrapperDocuments, styles.wrapperFlex];
     contentNode = <Guides pageId={pathsMatch.params.id} />;
+  } else if (pathsMatch && [Paths.GIT, Paths.GIT_COMMITS].includes(pathsMatch.pattern.path)) {
+    wrapperClassNames = [styles.wrapperDocuments, styles.wrapperFlex];
+    contentNode = <Git repositoryId={pathsMatch.params.id} hash={pathsMatch.params.hash} />;
   } else if (projectId === undefined) {
     wrapperClassNames = [isFavoritesActive && styles.wrapperWithFavorites, styles.wrapperVertical];
     contentNode = <Home />;

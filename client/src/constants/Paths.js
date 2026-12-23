@@ -13,6 +13,8 @@ const CARDS = `${Config.BASE_PATH}/cards/:id`;
 const DOCUMENTS = `${Config.BASE_PATH}/documents`;
 const GUIDES = `${Config.BASE_PATH}/guides`;
 const GUIDE_PAGES = `${Config.BASE_PATH}/guides/:id`;
+const GIT = `${Config.BASE_PATH}/git`;
+const GIT_COMMITS = `${Config.BASE_PATH}/git/:id/:hash`;
 
 export default {
   ROOT,
@@ -23,4 +25,6 @@ export default {
   DOCUMENTS,
   GUIDES,
   GUIDE_PAGES,
+  GIT,
+  GIT_COMMITS,
 };

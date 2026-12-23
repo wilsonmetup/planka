@@ -27,6 +27,8 @@ const RESTORABLE_PATHS = [
   Paths.DOCUMENTS,
   Paths.GUIDES,
   Paths.GUIDE_PAGES,
+  Paths.GIT,
+  Paths.GIT_COMMITS,
 ];
 
 const isRestorable = (location) => {
