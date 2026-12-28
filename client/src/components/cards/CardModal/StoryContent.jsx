@@ -24,6 +24,7 @@ import { CardTypeIcons } from '../../../constants/Icons';
 import { ClosableContext } from '../../../contexts';
 import NameField from './NameField';
 import Thumbnail from './Thumbnail';
+import RelatedCards from './RelatedCards';
 import CustomFieldGroups from './CustomFieldGroups';
 import Communication from './Communication';
 import CreationDetailsStep from './CreationDetailsStep';
@@ -517,6 +518,7 @@ const StoryContent = React.memo(() => {
               </div>
             )}
           </Gallery>
+          <RelatedCards cardId={card.id} canEdit={canEditDescription} />
           <CustomFieldGroups />
           {attachmentIds.length > 0 && (
             <div className={styles.contentModule}>

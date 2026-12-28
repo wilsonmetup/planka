@@ -60,6 +60,8 @@ module.exports = {
 
     await sails.helpers.customFieldGroups.deleteRelated(customFieldGroups);
 
+    await CardRelation.qm.deleteByCardIds(cardIdOrIds);
+
     await Comment.qm.delete({
       cardId: cardIdOrIds,
     });

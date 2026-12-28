@@ -285,6 +285,11 @@ module.exports.routes = {
   'POST /api/cards/:cardId/card-labels': 'card-labels/create',
   'DELETE /api/cards/:cardId/card-labels/labelId::labelId': 'card-labels/delete',
 
+  'GET /api/cards/:cardId/related-cards': 'card-relations/index',
+  'GET /api/cards/:cardId/related-cards/search': 'card-relations/search',
+  'PUT /api/cards/:cardId/related-cards/:relatedCardId': 'card-relations/create',
+  'DELETE /api/cards/:cardId/related-cards/:relatedCardId': 'card-relations/delete',
+
   'POST /api/cards/:cardId/task-lists': 'task-lists/create',
   'GET /api/task-lists/:id': 'task-lists/show',
   'PATCH /api/task-lists/:id': 'task-lists/update',
