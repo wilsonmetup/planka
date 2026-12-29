@@ -37,6 +37,16 @@ export const createGuideComment = (accessToken, pageId, data) =>
 export const deleteGuideComment = (accessToken, id) =>
   request(accessToken, 'DELETE', `/guide-comments/${id}`);
 
+export const uploadGuideAttachment = (accessToken, pageId, file) => {
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+
+  return request(accessToken, 'POST', `/guide-pages/${pageId}/attachments`, formData);
+};
+
+export const deleteGuideAttachment = (accessToken, id) =>
+  request(accessToken, 'DELETE', `/guide-attachments/${id}`);
+
 export const uploadGuideImage = (accessToken, file) => {
   const formData = new FormData();
   formData.append('file', file, file.name);

@@ -31,6 +31,7 @@ module.exports = {
 
     const versions = await GuidePageVersion.qm.getByPageId(page.id);
     const comments = await GuideComment.qm.getByPageId(page.id);
+    const attachments = await GuideAttachment.qm.getByPageId(page.id);
     const pageCards = await GuidePageCard.qm.getByPageId(page.id);
 
     const cards = await sails.helpers.guides.getVisibleCards(
@@ -46,6 +47,9 @@ module.exports = {
       included: {
         cards,
         comments,
+        attachments: attachments.map((attachment) =>
+          sails.helpers.guides.presentAttachment(attachment),
+        ),
         versions: versions.map((version) => _.omit(version, 'content')),
         users: sails.helpers.users
           .presentMany(users, currentUser)

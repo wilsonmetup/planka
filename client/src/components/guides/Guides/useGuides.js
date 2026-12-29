@@ -18,6 +18,12 @@ const ERROR_MESSAGES = {
   'Card not found': 'Card non trovata, oppure non hai accesso alla sua board.',
   'Card already linked': 'Questa card è già collegata.',
   'Page not found': 'Questa pagina non esiste più.',
+  'File is too large': 'Il file supera i 2 MB.',
+  'Only PDF, TXT, PNG and JPG files are allowed':
+    'Si possono allegare solo file PDF, TXT, PNG o JPG.',
+  'Invalid file name': 'Il nome del file non è valido.',
+  'Attachment not found': 'Questo allegato non esiste più.',
+  'Storage limit reached': 'Lo spazio per i file è esaurito.',
   'Only images are allowed': 'Si possono caricare solo immagini PNG, JPEG, GIF, WebP o AVIF.',
 };
 
@@ -229,6 +235,8 @@ export default function useGuides(pageId) {
     setLabels: (labels) => run(() => api.updateGuidePage(accessToken, page.id, { labels })),
     linkCard: (cardId) => run(() => api.linkGuidePageCard(accessToken, page.id, cardId)),
     unlinkCard: (cardId) => run(() => api.unlinkGuidePageCard(accessToken, page.id, cardId)),
+    addAttachment: (file) => run(() => api.uploadGuideAttachment(accessToken, page.id, file)),
+    removeAttachment: (id) => run(() => api.deleteGuideAttachment(accessToken, id)),
     addComment: (text) => run(() => api.createGuideComment(accessToken, page.id, { text })),
     removeComment: (id) => run(() => api.deleteGuideComment(accessToken, id)),
     getVersion: (number) =>

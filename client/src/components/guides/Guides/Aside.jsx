@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { Icon } from 'semantic-ui-react';
 
 import Paths from '../../../constants/Paths';
+import Attachments from './Attachments';
 import InlineForm from './InlineForm';
 
 import styles from './Guides.module.scss';
@@ -109,6 +110,11 @@ const Aside = React.memo(({ page, headings, activeHeadingId, guides, onLabelSele
           onSubmit={(value) => guides.setLabels([...page.labels, value])}
         />
       </section>
+      <Attachments
+        attachments={page.attachments}
+        onAdd={guides.addAttachment}
+        onRemove={guides.removeAttachment}
+      />
     </aside>
   );
 });
