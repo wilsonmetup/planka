@@ -1,12 +1,11 @@
 module.exports = {
   async fn() {
-    const spaces = await GuideSpace.qm.getAll();
-    const pages = await GuidePage.qm.getAll();
+    const { spaces, pages } = await sails.helpers.guides.getTree();
 
     return {
       items: spaces,
       included: {
-        pages: pages.map((page) => _.omit(page, 'content')),
+        pages,
       },
     };
   },

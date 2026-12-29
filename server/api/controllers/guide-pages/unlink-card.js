@@ -25,6 +25,10 @@ module.exports = {
   },
 
   async fn(inputs) {
+    if (!(await sails.helpers.guides.getLivePage(inputs.id))) {
+      throw Errors.CARD_NOT_FOUND;
+    }
+
     const pageCard = await GuidePageCard.qm.deleteOne({
       pageId: inputs.id,
       cardId: inputs.cardId,

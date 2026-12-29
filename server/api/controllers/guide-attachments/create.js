@@ -67,7 +67,7 @@ module.exports = {
 
   async fn(inputs, exits) {
     const { currentUser } = this.req;
-    const page = await GuidePage.qm.getOneById(inputs.pageId);
+    const page = await sails.helpers.guides.getLivePage(inputs.pageId);
 
     if (!page) {
       throw Errors.PAGE_NOT_FOUND;

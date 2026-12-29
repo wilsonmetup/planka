@@ -1,6 +1,20 @@
+const TREE_ATTRIBUTES = [
+  'id',
+  'spaceId',
+  'parentId',
+  'title',
+  'version',
+  'labels',
+  'deletedAt',
+  'deletedByUserId',
+  'createdAt',
+  'updatedAt',
+];
+
 const createOne = (values) => GuidePage.create({ ...values }).fetch();
 
-const getAll = () => GuidePage.find().sort('id');
+// Without the texts, which can be large.
+const getAll = () => GuidePage.find({ select: TREE_ATTRIBUTES }).sort('id');
 
 const getOneById = (id) => GuidePage.findOne(id);
 

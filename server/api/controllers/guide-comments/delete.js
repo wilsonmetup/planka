@@ -30,7 +30,7 @@ module.exports = {
     const { currentUser } = this.req;
     const comment = await GuideComment.qm.getOneById(inputs.id);
 
-    if (!comment) {
+    if (!comment || !(await sails.helpers.guides.getLivePage(comment.pageId))) {
       throw Errors.COMMENT_NOT_FOUND;
     }
 

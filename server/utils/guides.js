@@ -52,6 +52,52 @@ const normalizeLabels = (labels) => {
   return result;
 };
 
+const TRASH_DAYS = 30;
+const IMAGE_DIR_REGEX = /\/document-files\/(guide-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/)/g;
+
+const splitTrash = (spaces, pages) => {
+  const liveSpaceIds = new Set(spaces.filter(({ deletedAt }) => !deletedAt).map(({ id }) => id));
+  const pageById = new Map(pages.map((page) => [page.id, page]));
+
+  const isLive = (page) => {
+    const visited = new Set();
+
+    for (let item = page; item && !visited.has(item.id); item = pageById.get(item.parentId)) {
+      if (item.deletedAt) {
+        return false;
+      }
+
+      visited.add(item.id);
+    }
+
+    return true;
+  };
+
+  const reachablePages = pages.filter(({ spaceId }) => liveSpaceIds.has(spaceId));
+
+  return {
+    spaces: spaces.filter(({ deletedAt }) => !deletedAt),
+    pages: reachablePages.filter(isLive),
+    trashedSpaces: spaces.filter(({ deletedAt }) => deletedAt),
+    trashedPages: reachablePages.filter(({ deletedAt }) => deletedAt),
+  };
+};
+
+const collectTrashedPageIds = (pages, pageId) =>
+  collectSubtreeIds(
+    pages.filter(({ id, deletedAt }) => id === pageId || !deletedAt),
+    pageId,
+  );
+
+const buildPurgeDate = (deletedAt) =>
+  new Date(new Date(deletedAt).getTime() + TRASH_DAYS * 24 * 60 * 60 * 1000);
+
+const extractImageDirs = (texts) => [
+  ...new Set(
+    texts.flatMap((text) => [...`${text || ''}`.matchAll(IMAGE_DIR_REGEX)].map(([, dir]) => dir)),
+  ),
+];
+
 const planRevision = (page, { title = page.title, content = page.content }, baseVersion) => {
   if (title === page.title && content === page.content) {
     return null;
@@ -93,4 +139,8 @@ module.exports = {
   planRevision,
   classifyAttachment,
   buildAttachmentDir,
+  splitTrash,
+  collectTrashedPageIds,
+  buildPurgeDate,
+  extractImageDirs,
 };

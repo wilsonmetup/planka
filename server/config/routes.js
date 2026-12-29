@@ -236,6 +236,9 @@ module.exports.routes = {
   'DELETE /api/guide-comments/:id': 'guide-comments/delete',
   'POST /api/guide-pages/:pageId/attachments': 'guide-attachments/create',
   'DELETE /api/guide-attachments/:id': 'guide-attachments/delete',
+  'GET /api/guide-trash': 'guide-trash/index',
+  'POST /api/guide-trash/:type/:id/restore': 'guide-trash/restore',
+  'DELETE /api/guide-trash/:type/:id': 'guide-trash/delete',
   'POST /api/guide-images': 'guide-pages/create-image',
 
   'GET /api/git-repositories': 'git-repositories/index',

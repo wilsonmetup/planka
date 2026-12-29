@@ -55,13 +55,14 @@ module.exports = {
       throw Errors.INVALID_TITLE;
     }
 
-    const space = await GuideSpace.qm.getOneById(inputs.spaceId);
+    const { spaces, pages } = await sails.helpers.guides.getTree();
+    const space = spaces.find(({ id }) => id === inputs.spaceId);
 
     if (!space) {
       throw Errors.SPACE_NOT_FOUND;
     }
 
-    if (!canMovePage(await GuidePage.qm.getAll(), null, parentId, space.id)) {
+    if (!canMovePage(pages, null, parentId, space.id)) {
       throw Errors.INVALID_PARENT;
     }
 

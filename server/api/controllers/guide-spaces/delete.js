@@ -21,17 +21,16 @@ module.exports = {
   },
 
   async fn(inputs) {
-    const space = await GuideSpace.qm.deleteOne(inputs.id);
+    const { currentUser } = this.req;
+
+    const space = await GuideSpace.qm.updateOne(
+      { id: inputs.id, deletedAt: null },
+      { deletedAt: new Date().toISOString(), deletedByUserId: currentUser.id },
+    );
 
     if (!space) {
       throw Errors.SPACE_NOT_FOUND;
     }
-
-    const pages = await GuidePage.qm.getAll();
-
-    await sails.helpers.guides.deletePages(
-      pages.filter(({ spaceId }) => `${spaceId}` === `${space.id}`).map(({ id }) => id),
-    );
 
     await sails.helpers.guides.broadcastChange(null, this.req);
 

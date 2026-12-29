@@ -72,7 +72,7 @@ module.exports = {
   async fn(inputs) {
     const { currentUser } = this.req;
 
-    const page = await GuidePage.qm.getOneById(inputs.id);
+    const page = await sails.helpers.guides.getLivePage(inputs.id);
 
     if (!page) {
       throw Errors.PAGE_NOT_FOUND;
@@ -81,7 +81,9 @@ module.exports = {
     const values = {};
 
     if (!_.isUndefined(inputs.parentId)) {
-      if (!canMovePage(await GuidePage.qm.getAll(), page.id, inputs.parentId, page.spaceId)) {
+      const { pages } = await sails.helpers.guides.getTree();
+
+      if (!canMovePage(pages, page.id, inputs.parentId, page.spaceId)) {
         throw Errors.INVALID_PARENT;
       }
 

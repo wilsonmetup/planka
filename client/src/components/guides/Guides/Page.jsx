@@ -110,8 +110,8 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
       // eslint-disable-next-line no-alert
       window.confirm(
         hasChildren
-          ? `Eliminare «${page.title}» e tutte le sue sottopagine? Non si può annullare.`
-          : `Eliminare «${page.title}»? Non si può annullare.`,
+          ? `Spostare nel cestino «${page.title}» e tutte le sue sottopagine? Si recuperano per 30 giorni.`
+          : `Spostare nel cestino «${page.title}»? Si recupera per 30 giorni.`,
       )
     ) {
       guides.removePage();

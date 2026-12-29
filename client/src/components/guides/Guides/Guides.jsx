@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Icon, Loader } from 'semantic-ui-react';
 
 import InlineForm from './InlineForm';
 import Page from './Page';
 import Sidebar from './Sidebar';
+import Trash from './Trash';
 import useGuides from './useGuides';
 
 import styles from './Guides.module.scss';
@@ -14,10 +15,19 @@ const Guides = React.memo(({ pageId }) => {
   const [filter, setFilter] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  const [isTrashOpen, setIsTrashOpen] = useState(false);
+
   const { space, pages, page, error } = guides;
+  const spaceId = space && space.id;
+
+  useEffect(() => {
+    setIsTrashOpen(false);
+  }, [pageId, spaceId]);
 
   let contentNode;
-  if (guides.isLoading || (pageId && !page && !guides.isPageMissing)) {
+  if (isTrashOpen) {
+    contentNode = <Trash guides={guides} onClose={() => setIsTrashOpen(false)} />;
+  } else if (guides.isLoading || (pageId && !page && !guides.isPageMissing)) {
     contentNode = !error && <Loader active inline="centered" className={styles.loader} />;
   } else if (page) {
     contentNode = (
@@ -33,7 +43,12 @@ const Guides = React.memo(({ pageId }) => {
   } else {
     contentNode = (
       <div className={styles.empty}>
-        {guides.isPageMissing && <h1>Questa pagina non esiste più</h1>}
+        {guides.isPageMissing && (
+          <>
+            <h1>Questa pagina non esiste più</h1>
+            <p>Se è stata eliminata da meno di 30 giorni, la trovi nel cestino.</p>
+          </>
+        )}
         {!guides.isPageMissing && !space && (
           <>
             <h1>Come funziona tutto, in un posto solo</h1>
@@ -70,7 +85,7 @@ const Guides = React.memo(({ pageId }) => {
                 if (
                   // eslint-disable-next-line no-alert
                   window.confirm(
-                    `Eliminare lo spazio «${space.name}» con le sue pagine (${pages.length})? Non si può annullare.`,
+                    `Spostare nel cestino lo spazio «${space.name}» con le sue pagine (${pages.length})? Si recupera per 30 giorni.`,
                   )
                 ) {
                   guides.removeSpace();
@@ -101,8 +116,16 @@ const Guides = React.memo(({ pageId }) => {
         pageId={pageId}
         filter={filter}
         isOpen={isSidebarOpen}
+        isTrashOpen={isTrashOpen}
         onFilterChange={setFilter}
-        onNavigate={() => setIsSidebarOpen(false)}
+        onNavigate={() => {
+          setIsSidebarOpen(false);
+          setIsTrashOpen(false);
+        }}
+        onTrashOpen={() => {
+          setIsSidebarOpen(false);
+          setIsTrashOpen(true);
+        }}
       />
       {contentNode}
       {error && (

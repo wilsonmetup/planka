@@ -11,6 +11,14 @@ export const updateGuideSpace = (accessToken, id, data) =>
 export const deleteGuideSpace = (accessToken, id) =>
   request(accessToken, 'DELETE', `/guide-spaces/${id}`);
 
+export const getGuideTrash = (accessToken) => request(accessToken, 'GET', '/guide-trash');
+
+export const restoreGuideTrashItem = (accessToken, type, id) =>
+  request(accessToken, 'POST', `/guide-trash/${type}/${id}/restore`, {});
+
+export const deleteGuideTrashItem = (accessToken, type, id) =>
+  request(accessToken, 'DELETE', `/guide-trash/${type}/${id}`);
+
 export const createGuidePage = (accessToken, spaceId, data) =>
   request(accessToken, 'POST', `/guide-spaces/${spaceId}/pages`, data);
 

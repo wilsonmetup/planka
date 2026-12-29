@@ -17,7 +17,9 @@ const ERROR_MESSAGES = {
   'Invalid parent page': 'La pagina non può stare in quella posizione.',
   'Card not found': 'Card non trovata, oppure non hai accesso alla sua board.',
   'Card already linked': 'Questa card è già collegata.',
-  'Page not found': 'Questa pagina non esiste più.',
+  'Page not found': 'Questa pagina non esiste più, oppure è nel cestino.',
+  'Item not found': 'Questo elemento non è più nel cestino.',
+  'Space not found': 'Questo spazio non esiste più, oppure è nel cestino.',
   'File is too large': 'Il file supera i 2 MB.',
   'Only PDF, TXT, PNG and JPG files are allowed':
     'Si possono allegare solo file PDF, TXT, PNG o JPG.',
@@ -197,6 +199,27 @@ export default function useGuides(pageId) {
     }
   };
 
+  const getTrash = useCallback(
+    () =>
+      api.getGuideTrash(accessToken).catch((reason) => {
+        fail(reason);
+        return null;
+      }),
+    [accessToken, fail],
+  );
+
+  const restore = async ({ type, id }) => {
+    const result = await run(() => api.restoreGuideTrashItem(accessToken, type, id));
+
+    if (result && type === 'space') {
+      chooseSpace(id);
+    } else if (result) {
+      navigate(buildPagePath(id));
+    }
+
+    return result;
+  };
+
   // Conflicts are returned instead of shown: the editor keeps the text and offers what to do.
   const publish = async (values) => {
     setError(null);
@@ -218,6 +241,7 @@ export default function useGuides(pageId) {
 
   return {
     isLoading: !data,
+    data,
     spaces,
     space,
     pages: spacePages,
@@ -231,6 +255,9 @@ export default function useGuides(pageId) {
     removeSpace,
     createPage,
     removePage,
+    getTrash,
+    restore,
+    purge: ({ type, id }) => run(() => api.deleteGuideTrashItem(accessToken, type, id)),
     publish,
     setLabels: (labels) => run(() => api.updateGuidePage(accessToken, page.id, { labels })),
     linkCard: (cardId) => run(() => api.linkGuidePageCard(accessToken, page.id, cardId)),

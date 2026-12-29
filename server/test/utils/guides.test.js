@@ -8,6 +8,10 @@ const {
   MAX_ATTACHMENT_SIZE,
   classifyAttachment,
   buildAttachmentDir,
+  splitTrash,
+  collectTrashedPageIds,
+  buildPurgeDate,
+  extractImageDirs,
 } = require('../../utils/guides');
 
 const pages = [
@@ -152,6 +156,71 @@ describe('utils/guides', () => {
 
     it('keeps the folder of an id distinct from longer ids', () => {
       expect(buildAttachmentDir('12')).to.equal('guide-attachment-12/');
+    });
+  });
+
+  describe('trash', () => {
+    const deletedAt = '2026-12-01T10:00:00.000Z';
+    const spaces = [{ id: '10' }, { id: '20', deletedAt }];
+    const tree = [
+      { id: '1', spaceId: '10', parentId: null, deletedAt },
+      { id: '2', spaceId: '10', parentId: '1' },
+      { id: '3', spaceId: '10', parentId: '2', deletedAt },
+      { id: '4', spaceId: '10', parentId: '3' },
+      { id: '5', spaceId: '10', parentId: null },
+      { id: '6', spaceId: '20', parentId: null },
+      { id: '7', spaceId: '20', parentId: null, deletedAt },
+    ];
+    const ids = (items) => items.map(({ id }) => id);
+
+    it('hides trashed pages with their descendants and the pages of trashed spaces', () => {
+      const result = splitTrash(spaces, tree);
+
+      expect(ids(result.spaces)).to.deep.equal(['10']);
+      expect(ids(result.pages)).to.deep.equal(['5']);
+    });
+
+    it('lists what was trashed on its own, but not inside a trashed space', () => {
+      const result = splitTrash(spaces, tree);
+
+      expect(ids(result.trashedSpaces)).to.deep.equal(['20']);
+      expect(ids(result.trashedPages)).to.deep.equal(['1', '3']);
+    });
+
+    it('survives a cycle in the tree', () => {
+      const cycle = [
+        { id: '1', spaceId: '10', parentId: '2' },
+        { id: '2', spaceId: '10', parentId: '1' },
+      ];
+
+      expect(ids(splitTrash(spaces, cycle).pages)).to.deep.equal(['1', '2']);
+    });
+
+    it('collects the descendants, except those trashed on their own', () => {
+      expect(collectTrashedPageIds(tree, '1').sort()).to.deep.equal(['1', '2']);
+      expect(collectTrashedPageIds(tree, '3').sort()).to.deep.equal(['3', '4']);
+    });
+
+    it('keeps the trash for 30 days', () => {
+      expect(buildPurgeDate(deletedAt).toISOString()).to.equal('2026-12-31T10:00:00.000Z');
+    });
+
+    it('finds the images of the guides in a text, once each', () => {
+      const id = '0b0e7a52-1f4e-4c7e-9a43-0d6b8e6f1c11';
+      const text = `![a](https://x/document-files/guide-${id}/original.png) ![b](/document-files/guide-${id}/original.png)`;
+
+      expect(extractImageDirs([text, text])).to.deep.equal([`guide-${id}/`]);
+    });
+
+    it('ignores attachments, documents and crafted paths', () => {
+      expect(
+        extractImageDirs([
+          '/document-files/guide-attachment-12/original.pdf',
+          '/document-files/123/original.png',
+          '/document-files/guide-../../avatars/original.png',
+          null,
+        ]),
+      ).to.deep.equal([]);
     });
   });
 });

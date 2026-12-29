@@ -21,11 +21,13 @@ module.exports = {
   },
 
   async fn(inputs) {
-    const attachment = await GuideAttachment.qm.deleteOne(inputs.id);
+    const attachment = await GuideAttachment.qm.getOneById(inputs.id);
 
-    if (!attachment) {
+    if (!attachment || !(await sails.helpers.guides.getLivePage(attachment.pageId))) {
       throw Errors.ATTACHMENT_NOT_FOUND;
     }
+
+    await GuideAttachment.qm.deleteOne(attachment.id);
 
     await sails.helpers.guides.deleteAttachmentFiles([attachment.id]);
     await sails.helpers.guides.broadcastChange(attachment.pageId, this.req);

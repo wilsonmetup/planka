@@ -1,5 +1,4 @@
 const { idInput } = require('../../../utils/inputs');
-const { collectSubtreeIds } = require('../../../utils/document-tree');
 
 const Errors = {
   PAGE_NOT_FOUND: {
@@ -22,13 +21,17 @@ module.exports = {
   },
 
   async fn(inputs) {
-    const page = await GuidePage.qm.getOneById(inputs.id);
+    const { currentUser } = this.req;
+    const page = await sails.helpers.guides.getLivePage(inputs.id);
 
     if (!page) {
       throw Errors.PAGE_NOT_FOUND;
     }
 
-    await sails.helpers.guides.deletePages(collectSubtreeIds(await GuidePage.qm.getAll(), page.id));
+    await GuidePage.qm.updateOne(page.id, {
+      deletedAt: new Date().toISOString(),
+      deletedByUserId: currentUser.id,
+    });
 
     await sails.helpers.guides.broadcastChange(null, this.req);
 

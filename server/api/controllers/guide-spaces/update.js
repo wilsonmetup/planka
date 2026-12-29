@@ -39,7 +39,7 @@ module.exports = {
       throw Errors.INVALID_TITLE;
     }
 
-    const space = await GuideSpace.qm.updateOne(inputs.id, { name });
+    const space = await GuideSpace.qm.updateOne({ id: inputs.id, deletedAt: null }, { name });
 
     if (!space) {
       throw Errors.SPACE_NOT_FOUND;

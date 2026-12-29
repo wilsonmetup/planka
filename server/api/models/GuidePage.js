@@ -28,6 +28,15 @@ module.exports = {
       allowNull: true,
       columnName: 'parent_id',
     },
+    deletedAt: {
+      type: 'ref',
+      columnName: 'deleted_at',
+    },
+    deletedByUserId: {
+      type: 'string',
+      allowNull: true,
+      columnName: 'deleted_by_user_id',
+    },
   },
 
   tableName: 'guide_page',

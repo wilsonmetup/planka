@@ -26,7 +26,9 @@ module.exports = {
   },
 
   async fn(inputs) {
-    const version = await GuidePageVersion.qm.getOneByPageIdAndNumber(inputs.id, inputs.number);
+    const page = await sails.helpers.guides.getLivePage(inputs.id);
+    const version =
+      page && (await GuidePageVersion.qm.getOneByPageIdAndNumber(page.id, inputs.number));
 
     if (!version) {
       throw Errors.VERSION_NOT_FOUND;
