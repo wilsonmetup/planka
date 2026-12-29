@@ -19,6 +19,7 @@ import { Themes, setTheme, useTheme } from '../../../utils/theme';
 import { BoardMembershipRoles, BoardViews, UserRoles } from '../../../constants/Enums';
 import UserAvatar from '../../users/UserAvatar';
 import UserActionsStep from '../../users/UserActionsStep';
+import SearchButton from '../../search/SearchPalette';
 import NotificationsStep from '../../notifications/NotificationsStep';
 
 import styles from './Header.module.scss';
@@ -168,6 +169,7 @@ const Header = React.memo(() => {
               </Menu.Item>
             </Tooltip>
           )}
+          <SearchButton className={classNames(styles.item, styles.itemHoverable)} />
           <Tooltip content="Document">
             <Menu.Item
               as={Link}

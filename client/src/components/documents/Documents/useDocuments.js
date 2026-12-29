@@ -171,6 +171,28 @@ export default function useDocuments() {
     [toggleExpanded, loadFile, fail],
   );
 
+  const revealNode = useCallback(
+    (id) => {
+      const path = getPath(id);
+      const node = path.pop();
+
+      if (!node) {
+        fail({ message: 'Questo file non esiste più' });
+        return;
+      }
+
+      path.forEach((folder) => toggleExpanded(folder.id, true));
+
+      if (node.type === 'folder') {
+        setSelectedId(node.id);
+        toggleExpanded(node.id, true);
+      } else {
+        openNode(node);
+      }
+    },
+    [getPath, toggleExpanded, openNode, fail],
+  );
+
   const closeTab = useCallback((id) => {
     const file = filesRef.current[id];
 
@@ -337,6 +359,7 @@ export default function useDocuments() {
     getPath,
     toggleExpanded,
     openNode,
+    revealNode,
     closeTab,
     createNode,
     updateNode,

@@ -1,7 +1,9 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
+import { useLocation } from 'react-router';
 import { Icon, Loader } from 'semantic-ui-react';
 
+import revealHeading from '../../../utils/reveal-heading';
 import useDocuments from './useDocuments';
 import Tree, { DRAG_TYPE } from './Tree';
 import Editor from './Editor';
@@ -32,6 +34,34 @@ const Documents = React.memo(() => {
     () => window.localStorage.getItem(VIEW_MODE_KEY) || 'split',
   );
   const fileInputRef = useRef(null);
+  const workspaceRef = useRef(null);
+
+  const location = useLocation();
+  const linkedNodeId = new URLSearchParams(location.search).get('node');
+  const { nodes, revealNode } = docs;
+  const isReady = !!nodes;
+
+  useEffect(() => {
+    if (isReady && linkedNodeId) {
+      revealNode(linkedNodeId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, linkedNodeId, location.key]);
+
+  const heading = location.state && location.state.heading;
+  const isLinkedFileReady =
+    !!linkedNodeId && docs.activeTabId === linkedNodeId && !!docs.files[linkedNodeId];
+  const revealedKeyRef = useRef(null);
+
+  useEffect(() => {
+    if (!heading || !isLinkedFileReady || revealedKeyRef.current === location.key) {
+      return undefined;
+    }
+
+    revealedKeyRef.current = location.key;
+    setViewMode((prev) => (prev === 'edit' ? 'split' : prev));
+    return revealHeading(() => workspaceRef.current, heading);
+  }, [heading, isLinkedFileReady, location.key]);
 
   const handleViewModeChange = (value) => {
     setViewMode(value);
@@ -149,7 +179,7 @@ const Documents = React.memo(() => {
           <strong>{targetFolder ? targetFolder.name : 'radice'}</strong>
         </div>
       </aside>
-      <section className={styles.workspace} aria-label="Editor">
+      <section ref={workspaceRef} className={styles.workspace} aria-label="Editor">
         <div className={styles.tabbar} role="tablist">
           {docs.tabIds.map((id) => {
             const node = docs.nodesById[id];
@@ -190,7 +220,8 @@ const Documents = React.memo(() => {
           <>
             <div className={styles.toolbar}>
               <span className={styles.breadcrumb}>
-                {docs.getPath(activeNode.id)
+                {docs
+                  .getPath(activeNode.id)
                   .map((node) => node.name)
                   .join(' / ')}
               </span>
@@ -249,8 +280,9 @@ const Documents = React.memo(() => {
             <Icon name="file alternate outline" size="huge" />
             <p>Apri un file dall&apos;albero, oppure creane uno nuovo con «.md +».</p>
             <p className={styles.emptyHint}>
-              Nell&apos;editor puoi incollare (Ctrl+V) o trascinare immagini, PDF e pagine HTML: vengono caricati
-              nella cartella del file. Ctrl+S salva, e il salvataggio parte comunque da solo.
+              Nell&apos;editor puoi incollare (Ctrl+V) o trascinare immagini, PDF e pagine HTML:
+              vengono caricati nella cartella del file. Ctrl+S salva, e il salvataggio parte
+              comunque da solo.
             </p>
           </div>
         )}

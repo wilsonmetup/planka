@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Icon } from 'semantic-ui-react';
 import { ThemeProvider } from '@gravity-ui/uikit';
 
+import revealHeading from '../../../utils/reveal-heading';
 import { useTheme } from '../../../utils/theme';
 import Markdown from '../../common/Markdown';
 import Aside from './Aside';
@@ -81,6 +82,13 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
 
     return () => scroller.removeEventListener('scroll', handleScroll);
   }, [isEditing, shown.content]);
+
+  const heading = !isEditing && location.state && location.state.heading;
+
+  useEffect(
+    () => (heading ? revealHeading(() => bodyRef.current, heading) : undefined),
+    [heading, location.key],
+  );
 
   const selectVersion = async (number) => {
     setOldVersion(number === page.version ? null : await guides.getVersion(number));

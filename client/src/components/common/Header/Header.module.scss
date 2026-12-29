@@ -107,6 +107,17 @@
     display: flex;
     flex: 0 0 auto;
   }
+
+  @media only screen and (width < 480px) {
+    .menu .item {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .notification {
+      left: 14px;
+    }
+  }
 }
 
 :global(html[data-theme='light'] #app) {
