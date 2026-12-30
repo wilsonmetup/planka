@@ -11,6 +11,7 @@ import Markdown from '../../common/Markdown';
 import Aside from './Aside';
 import Author, { formatDate, getAuthorName } from './Author';
 import Comments from './Comments';
+import Compare from './Compare';
 import PageEditor from './PageEditor';
 import Versions from './Versions';
 import { getAncestors } from './tree';
@@ -45,6 +46,7 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
 
   const [isEditing, setIsEditing] = useState(isNew);
   const [oldVersion, setOldVersion] = useState(null);
+  const [comparedVersion, setComparedVersion] = useState(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [headings, setHeadings] = useState([]);
   const [activeHeadingId, setActiveHeadingId] = useState();
@@ -53,6 +55,16 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
   const scrollerRef = useRef(null);
 
   const shown = isHistoryOpen && oldVersion ? oldVersion : page;
+  const shownNumber = oldVersion ? oldVersion.number : page.version;
+
+  // Whoever has this page open may see a new version published: the two sides must stay different.
+  const isComparing = isHistoryOpen && !!comparedVersion && comparedVersion.number !== shownNumber;
+
+  const [older, newer] = isComparing
+    ? [{ ...shown, number: shownNumber }, comparedVersion]
+        .sort((a, b) => a.number - b.number)
+        .map(({ number, title, content }) => ({ label: `Versione ${number}`, title, content }))
+    : [];
 
   useEffect(() => {
     if (isNew) {
@@ -94,7 +106,7 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
     scroller.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => scroller.removeEventListener('scroll', handleScroll);
-  }, [isEditing, shown.content]);
+  }, [isEditing, isComparing, shown.content]);
 
   const heading = !isEditing && location.state && location.state.heading;
 
@@ -107,9 +119,18 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
     setOldVersion(number === page.version ? null : await guides.getVersion(number));
   };
 
+  const compareVersion = async (number) => {
+    if (number === page.version) {
+      setComparedVersion({ number, title: page.title, content: page.content });
+    } else {
+      setComparedVersion(number && (await guides.getVersion(number)));
+    }
+  };
+
   const closeHistory = () => {
     setIsHistoryOpen(false);
     setOldVersion(null);
+    setComparedVersion(null);
   };
 
   const restore = async () => {
@@ -158,7 +179,7 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
 
   return (
     <>
-      <div ref={scrollerRef} className={styles.main}>
+      <div ref={scrollerRef} className={classNames(styles.main, isComparing && styles.mainWide)}>
         <div className={styles.bar}>
           <nav aria-label="Percorso" className={styles.breadcrumbs}>
             {space && space.name}
@@ -200,12 +221,14 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
         {isHistoryOpen && (
           <Versions
             page={page}
-            shownVersion={oldVersion ? oldVersion.number : page.version}
+            shownVersion={shownNumber}
+            comparedVersion={isComparing ? comparedVersion.number : undefined}
             onSelect={selectVersion}
+            onCompare={compareVersion}
             onRestore={restore}
           />
         )}
-        <article className={styles.article}>
+        <article className={classNames(styles.article, isComparing && styles.articleWide)}>
           <h1 className={styles.title}>{shown.title}</h1>
           {latest && (
             <p className={styles.byline}>
@@ -215,13 +238,19 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
             </p>
           )}
           <ThemeProvider theme={theme}>
-            <div ref={bodyRef} className={styles.body}>
-              {shown.content.trim() ? (
-                <Markdown>{shown.content}</Markdown>
-              ) : (
-                <p className={styles.muted}>Pagina ancora vuota. Premi «Modifica» per scriverla.</p>
-              )}
-            </div>
+            {isComparing ? (
+              <Compare older={older} newer={newer} />
+            ) : (
+              <div ref={bodyRef} className={styles.body}>
+                {shown.content.trim() ? (
+                  <Markdown>{shown.content}</Markdown>
+                ) : (
+                  <p className={styles.muted}>
+                    Pagina ancora vuota. Premi «Modifica» per scriverla.
+                  </p>
+                )}
+              </div>
+            )}
           </ThemeProvider>
         </article>
         <Comments
@@ -231,13 +260,15 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
           onDelete={guides.removeComment}
         />
       </div>
-      <Aside
-        page={page}
-        headings={headings}
-        activeHeadingId={activeHeadingId}
-        guides={guides}
-        onLabelSelect={onLabelSelect}
-      />
+      {!isComparing && (
+        <Aside
+          page={page}
+          headings={headings}
+          activeHeadingId={activeHeadingId}
+          guides={guides}
+          onLabelSelect={onLabelSelect}
+        />
+      )}
     </>
   );
 });

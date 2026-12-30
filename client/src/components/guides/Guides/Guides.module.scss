@@ -308,6 +308,33 @@
     max-width: 760px;
   }
 
+  .articleWide {
+    max-width: none;
+  }
+
+  .compare {
+    border: 1px solid var(--guide-line);
+    border-radius: 4px;
+    margin-top: 12px;
+    max-height: 70vh;
+    overflow: auto;
+
+    > p {
+      margin: 0;
+      overflow-wrap: anywhere;
+      padding: 8px 10px;
+    }
+
+    del {
+      color: var(--guide-muted);
+    }
+
+    ins {
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+
   .title {
     font-size: 32px;
     line-height: 1.2;
@@ -498,9 +525,17 @@
     max-height: 220px;
     overflow: auto;
     padding: 2px;
+  }
 
-    & + .button {
-      margin: 8px 2px 2px;
+  .versionActions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 2px 2px;
+
+    .parentField {
+      flex: 0 1 auto;
     }
   }
 

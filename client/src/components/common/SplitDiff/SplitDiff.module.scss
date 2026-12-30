@@ -1,0 +1,98 @@
+:global(#app) {
+  .wrapper,
+  .empty {
+    --diff-side: #2c333a;
+    --diff-muted: #9fadbc;
+    --diff-accent: #79b8ff;
+    --diff-absent: #1b1f23;
+    --diff-added: #263d31;
+    --diff-removed: #4a2f30;
+  }
+
+  .wrapper {
+    border-collapse: collapse;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    table-layout: fixed;
+    width: 100%;
+
+    td {
+      padding: 0 10px;
+      vertical-align: top;
+    }
+  }
+
+  .empty {
+    color: var(--diff-muted);
+    margin: 0;
+    padding: 12px 16px;
+  }
+
+  .titles th {
+    background: var(--diff-side);
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .srOnly {
+    clip-path: inset(50%);
+    position: absolute;
+  }
+
+  .lineNumberColumn {
+    width: 56px;
+  }
+
+  .lineNumber {
+    color: var(--diff-muted);
+    text-align: right;
+    user-select: none;
+  }
+
+  .line {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .added {
+    background: var(--diff-added);
+  }
+
+  .removed {
+    background: var(--diff-removed);
+  }
+
+  .absent {
+    background: var(--diff-absent);
+  }
+
+  .wrapper .hunk {
+    background: var(--diff-side);
+    color: var(--diff-accent);
+    overflow-wrap: anywhere;
+    padding: 4px 16px;
+  }
+
+  @media (width < 700px) {
+    .lineNumberColumn {
+      width: 36px;
+    }
+
+    .wrapper td {
+      padding: 0 4px;
+    }
+  }
+}
+
+:global(html[data-theme='light'] #app) {
+  .wrapper,
+  .empty {
+    --diff-side: #eef1f4;
+    --diff-muted: #54657a;
+    --diff-accent: #0b62b8;
+    --diff-absent: #e9edf1;
+    --diff-added: #d9f0df;
+    --diff-removed: #f8dfdb;
+  }
+}

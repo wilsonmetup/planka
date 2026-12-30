@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { Icon, Loader } from 'semantic-ui-react';
 
 import Comments from './Comments';
-import SplitDiff from './SplitDiff';
+import SplitDiff from '../../common/SplitDiff';
 import { formatDate } from './format';
 
 import styles from './Git.module.scss';
@@ -130,11 +130,21 @@ const CommitDetail = React.memo(
                 </p>
               )}
               {patch && !patch.isFailed && (
-                <SplitDiff
-                  patch={patch.patch}
-                  isBinary={file.isBinary}
-                  isTruncated={patch.isTruncated}
-                />
+                <>
+                  <SplitDiff
+                    patch={patch.patch}
+                    emptyMessage={
+                      file.isBinary
+                        ? 'File binario: le modifiche non si possono mostrare.'
+                        : 'Il contenuto del file non cambia: è nuovo e vuoto, spostato o con permessi diversi.'
+                    }
+                  />
+                  {patch.isTruncated && (
+                    <p className={styles.hint}>
+                      Il file è molto lungo: è mostrata solo la prima parte.
+                    </p>
+                  )}
+                </>
               )}
             </>
           )}

@@ -1,4 +1,4 @@
-import { parsePatch } from './diff';
+import { parsePatch } from './parse-patch';
 
 const PATCH = `diff --git a/a.py b/a.py
 index 1..2 100644

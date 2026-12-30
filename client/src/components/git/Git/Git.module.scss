@@ -13,8 +13,6 @@
     --git-warn: #e2b340;
     --git-ok: #7bd88f;
     --git-danger: #ff8a78;
-    --git-added: #263d31;
-    --git-removed: #4a2f30;
 
     background: var(--git-bg);
     color: var(--git-text);
@@ -393,59 +391,6 @@
     top: 0;
   }
 
-  .diff {
-    border-collapse: collapse;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 13px;
-    line-height: 1.55;
-    table-layout: fixed;
-    width: 100%;
-
-    td {
-      padding: 0 10px;
-      vertical-align: top;
-    }
-  }
-
-  .srOnly {
-    clip-path: inset(50%);
-    position: absolute;
-  }
-
-  .lineNumberColumn {
-    width: 56px;
-  }
-
-  .lineNumber {
-    color: var(--git-muted);
-    text-align: right;
-    user-select: none;
-  }
-
-  .line {
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  }
-
-  .added {
-    background: var(--git-added);
-  }
-
-  .removed {
-    background: var(--git-removed);
-  }
-
-  .absent {
-    background: var(--git-code);
-  }
-
-  .diff .hunk {
-    background: var(--git-side);
-    color: var(--git-accent);
-    overflow-wrap: anywhere;
-    padding: 4px 16px;
-  }
-
   .comments {
     background: var(--git-side);
     border-left: 1px solid var(--git-line);
@@ -609,14 +554,6 @@
     .age {
       display: none;
     }
-
-    .lineNumberColumn {
-      width: 36px;
-    }
-
-    .diff td {
-      padding: 0 4px;
-    }
   }
 }
 
@@ -635,7 +572,5 @@
     --git-warn: #8a5a00;
     --git-ok: #1f7a3a;
     --git-danger: #b3321f;
-    --git-added: #d9f0df;
-    --git-removed: #f8dfdb;
   }
 }

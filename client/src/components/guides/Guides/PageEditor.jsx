@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import history from '../../../history';
 import MarkdownEditor from '../../common/MarkdownEditor';
+import Compare from './Compare';
 import PagePicker, { buildPageLink } from './PagePicker';
 import { flatten } from './tree';
 
@@ -14,6 +15,7 @@ const PageEditor = React.memo(({ page, pages, data, onPublish, onUploadImage, on
   const [parentId, setParentId] = useState(page.parentId || '');
   const [status, setStatus] = useState(null);
   const [initialPage] = useState(page);
+  const [isComparing, setIsComparing] = useState(false);
   const [linkText, setLinkText] = useState(null);
   const [isSelectionInvalid, setIsSelectionInvalid] = useState(false);
 
@@ -163,8 +165,26 @@ const PageEditor = React.memo(({ page, pages, data, onPublish, onUploadImage, on
           <button type="button" className={styles.button} onClick={() => publish(page.version)}>
             Pubblica il mio testo
           </button>
+          <button
+            type="button"
+            aria-expanded={isComparing}
+            className={styles.button}
+            onClick={() => setIsComparing(!isComparing)}
+          >
+            {isComparing ? 'Chiudi il confronto' : 'Confronta'}
+          </button>
           <span className={styles.muted}>L&apos;altra versione resta fra le versioni.</span>
         </div>
+      )}
+      {status === 'conflict' && isComparing && (
+        <Compare
+          older={{
+            label: `Versione ${page.version}, pubblicata`,
+            title: page.title,
+            content: page.content,
+          }}
+          newer={{ label: 'Il mio testo', title, content }}
+        />
       )}
       <input
         aria-label="Titolo della pagina"
