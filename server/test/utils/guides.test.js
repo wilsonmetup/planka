@@ -12,6 +12,7 @@ const {
   collectTrashedPageIds,
   buildPurgeDate,
   extractImageDirs,
+  extractPageIds,
 } = require('../../utils/guides');
 
 const pages = [
@@ -221,6 +222,68 @@ describe('utils/guides', () => {
           null,
         ]),
       ).to.deep.equal([]);
+    });
+  });
+
+  describe('extractPageIds', () => {
+    it('finds relative and full addresses, once each', () => {
+      const text = [
+        'Vedi [uno](/guides/11) e [due](https://plan.local.it/guides/12).',
+        '[tre](</guides/13>) [quattro](/guides/14 "titolo") [cinque](/planka/guides/15?x=1#y)',
+        '- https://plan.local.it/guides/16.',
+        '<https://plan.local.it/guides/17/> e ancora [uno](/guides/11)',
+        '',
+        '[nota]: /guides/18',
+      ].join('\n');
+
+      expect(extractPageIds(text)).to.deep.equal(['11', '12', '13', '14', '15', '16', '17', '18']);
+    });
+
+    it('ignores what is not a link to a page', () => {
+      expect(
+        extractPageIds(
+          [
+            'testo /guides/1 senza link',
+            '[a](/guides/2abc) [b](/guides/3/altro) [c](/guides) [d](/myguides/4)',
+            '[e](/cards/5) [f](/guides/99999999999999999999)',
+          ].join('\n'),
+        ),
+      ).to.deep.equal([]);
+      expect(extractPageIds(null)).to.deep.equal([]);
+    });
+
+    it('ignores the code', () => {
+      const text = [
+        '```md',
+        '[a](/guides/1)',
+        '~~~',
+        '[b](/guides/2)',
+        '```',
+        '[c](/guides/3) `[d](/guides/4)` ``x ` [e](/guides/5)`` [f](/guides/6)',
+        '',
+        '~~~~',
+        '~~~',
+        '[g](/guides/7)',
+        '~~~~',
+        '[h](/guides/8)',
+      ].join('\r\n');
+
+      expect(extractPageIds(text)).to.deep.equal(['3', '6', '8']);
+    });
+
+    it('keeps the links after a lone backtick', () => {
+      expect(extractPageIds('un ` solo [a](/guides/1)\n\naltro ` qui')).to.deep.equal(['1']);
+      expect(extractPageIds('un \\` e [a](/guides/2) e \\`')).to.deep.equal(['2']);
+    });
+
+    it('reads a huge text quickly', () => {
+      const texts = ['`a``b', '[a](/guides/', 'https://', '/guides/1', '```\n', '\\'].map((part) =>
+        part.repeat(Math.ceil(1048576 / part.length)),
+      );
+      const start = process.cpuUsage();
+      texts.forEach((text) => extractPageIds(text));
+
+      expect(process.cpuUsage(start).user / 1000).to.be.below(5000);
     });
   });
 });

@@ -134,9 +134,12 @@ module.exports = {
         pageId: page.id,
         userId: currentUser.id,
       });
+
+      await GuidePageLink.qm.replaceByPage(updatedPage);
     }
 
-    await sails.helpers.guides.broadcastChange(page.id, this.req);
+    // The pages it cites show its title, so a new text concerns them too.
+    await sails.helpers.guides.broadcastChange(revision ? null : page.id, this.req);
 
     return {
       item: updatedPage,

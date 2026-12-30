@@ -98,6 +98,80 @@ const extractImageDirs = (texts) => [
   ),
 ];
 
+const removeFencedCode = (text) => {
+  let fence = null;
+
+  return text
+    .split(/\r?\n/)
+    .filter((line) => {
+      const [, marker, info] = line.match(/^[\s>]*(?:[-*+]\s+)?(`{3,}|~{3,})(.*)$/) || [];
+
+      if (fence) {
+        if (marker && marker.startsWith(fence) && !info.trim()) {
+          fence = null;
+        }
+
+        return false;
+      }
+
+      if (marker && !(marker[0] === '`' && info.includes('`'))) {
+        fence = marker;
+        return false;
+      }
+
+      return true;
+    })
+    .join('\n');
+};
+
+const removeInlineCode = (paragraph) => {
+  const runs = [...paragraph.matchAll(/`+/g)];
+  const closingIndexes = [];
+  const lastIndexByLength = {};
+
+  for (let index = runs.length - 1; index >= 0; index -= 1) {
+    const { length } = runs[index][0];
+
+    closingIndexes[index] = lastIndexByLength[length];
+    lastIndexByLength[length] = index;
+  }
+
+  const parts = [];
+  let position = 0;
+
+  for (let index = 0; index < runs.length; index += 1) {
+    const closingIndex = closingIndexes[index];
+
+    if (closingIndex && paragraph[runs[index].index - 1] !== '\\') {
+      parts.push(paragraph.slice(position, runs[index].index));
+      position = runs[closingIndex].index + runs[closingIndex][0].length;
+      index = closingIndex;
+    }
+  }
+
+  return [...parts, paragraph.slice(position)].join(' ');
+};
+
+const PAGE_PATH_REGEX = /\/guides\/(\d{1,19})(?![\w-]|\/[\w-])/g;
+const LINK_START_REGEX =
+  /(?:(?:\]\(\s*<?|^ {0,3}\[[^\]\n]+\]:\s*<?)(?:https?:\/\/[^\s<>()]+|\/[^\s<>()]+)?|https?:\/\/[^\s<>()]+)$/m;
+const LINK_START_LENGTH = 300;
+
+const extractPageIds = (content) => {
+  const ids = removeFencedCode(content || '')
+    .split(/\n[ \t]*\n/)
+    .map(removeInlineCode)
+    .flatMap((text) =>
+      [...text.matchAll(PAGE_PATH_REGEX)]
+        .filter(({ index }) =>
+          LINK_START_REGEX.test(text.slice(Math.max(0, index - LINK_START_LENGTH), index)),
+        )
+        .map(([, id]) => id),
+    );
+
+  return [...new Set(ids)];
+};
+
 const planRevision = (page, { title = page.title, content = page.content }, baseVersion) => {
   if (title === page.title && content === page.content) {
     return null;
@@ -143,4 +217,5 @@ module.exports = {
   collectTrashedPageIds,
   buildPurgeDate,
   extractImageDirs,
+  extractPageIds,
 };

@@ -83,6 +83,7 @@ module.exports = {
       userId: currentUser.id,
     });
 
+    await GuidePageLink.qm.replaceByPage(page);
     await sails.helpers.guides.broadcastChange(page.id, this.req);
 
     return {

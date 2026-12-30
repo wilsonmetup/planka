@@ -39,6 +39,17 @@ module.exports = {
       currentUser,
     );
 
+    const { spaces, pages } = await sails.helpers.guides.getTree();
+    const citingIds = new Set(_.map(await GuidePageLink.qm.getByLinkedPageId(page.id), 'pageId'));
+
+    const citedBy = pages
+      .filter(({ id }) => citingIds.has(id))
+      .map(({ id, title, spaceId }) => ({
+        id,
+        title,
+        spaceName: spaces.find((space) => space.id === spaceId).name,
+      }));
+
     const userIds = _.uniq(_.compact(_.map([...versions, ...comments], 'userId')));
     const users = userIds.length > 0 ? await User.qm.getByIds(userIds) : [];
 
@@ -46,6 +57,7 @@ module.exports = {
       item: page,
       included: {
         cards,
+        citedBy,
         comments,
         attachments: attachments.map((attachment) =>
           sails.helpers.guides.presentAttachment(attachment),
