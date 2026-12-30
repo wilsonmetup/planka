@@ -290,9 +290,6 @@ const Documents = React.memo(() => {
           {activeFile && <span>{STATUS_LABELS[activeFile.status]}</span>}
           {activeFile && <span>{activeFile.content.split('\n').length} righe</span>}
           {activeNode && activeNode.type === 'markdown' && <span>Markdown</span>}
-          <span className={styles.statusNotice}>
-            Copia modificata di PLANKA (sezione Document e tema), uso interno
-          </span>
         </div>
         {docs.error && (
           <div className={styles.error} role="alert">

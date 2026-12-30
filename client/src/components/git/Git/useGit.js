@@ -14,7 +14,7 @@ const REPOSITORY_KEY = 'planka:git:repository';
 const ERROR_MESSAGES = {
   'Invalid path': 'Scrivi il percorso completo della cartella, che inizia con «/».',
   'Repository not readable':
-    'Planka non riesce a leggere un repository Git in questo percorso. Controlla il percorso; se è giusto, la sua cartella .git va collegata al container di Planka.',
+    'MetUp non riesce a leggere un repository Git in questo percorso. Controlla il percorso; se è giusto, la sua cartella .git va collegata al container di MetUp.',
   'Repository already added': 'Questo repository c’è già.',
   'Repository not found': 'Questo repository non c’è più.',
   'Commit not found': 'Questo commit non esiste nel repository.',

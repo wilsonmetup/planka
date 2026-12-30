@@ -11,7 +11,7 @@ const AddRepository = React.memo(({ isAdmin, onSubmit, onCancel }) => {
     return (
       <div className={styles.empty}>
         <h1>Nessun repository</h1>
-        <p>Un amministratore di Planka deve aggiungere il primo.</p>
+        <p>Un amministratore di MetUp deve aggiungere il primo.</p>
       </div>
     );
   }
@@ -29,7 +29,7 @@ const AddRepository = React.memo(({ isAdmin, onSubmit, onCancel }) => {
     <form className={styles.empty} onSubmit={handleSubmit}>
       <h1>Aggiungi un repository</h1>
       <p>
-        Scrivi il percorso della cartella sul server. Planka legge i commit e non modifica nulla.
+        Scrivi il percorso della cartella sul server. MetUp legge i commit e non modifica nulla.
       </p>
       <div className={styles.addRow}>
         <label htmlFor="git-path">

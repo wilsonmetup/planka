@@ -108,13 +108,13 @@ const Git = React.memo(({ repositoryId, hash }) => {
               <button
                 type="button"
                 aria-label="Togli il repository"
-                title="Togli il repository da Planka"
+                title="Togli il repository da MetUp"
                 className={styles.iconButton}
                 onClick={() => {
                   if (
                     // eslint-disable-next-line no-alert
                     window.confirm(
-                      `Togliere «${repository.name}» da Planka? Si eliminano anche i commenti ai suoi commit. Il repository sul server non viene toccato.`,
+                      `Togliere «${repository.name}» da MetUp? Si eliminano anche i commenti ai suoi commit. Il repository sul server non viene toccato.`,
                     )
                   ) {
                     git.removeRepository();

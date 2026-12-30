@@ -5,9 +5,8 @@ module.exports = {
     openapi: '3.0.0',
     info: {
       version,
-      title: 'PLANKA API',
-      description:
-        'API documentation for PLANKA - Real-Time Collaborative Kanban Board Application',
+      title: 'MetUp API',
+      description: 'API documentation for MetUp',
       license: {
         name: 'Fair Use License',
         url: 'https://github.com/plankanban/planka/blob/master/LICENSE.md',

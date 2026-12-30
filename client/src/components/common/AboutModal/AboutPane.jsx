@@ -10,7 +10,7 @@ import { Divider, Header, Image, Loader, Tab } from 'semantic-ui-react';
 import version from '../../../version';
 import Markdown from '../Markdown';
 
-import aboutLogo from '../../../assets/images/about-logo.png';
+import logo from '../../../assets/images/logo.png';
 import changelogUrl from '../../../../../CHANGELOG.md?url';
 
 import styles from './AboutPane.module.scss';
@@ -37,10 +37,24 @@ const AboutPane = React.memo(() => {
 
   return (
     <Tab.Pane attached={false} className={styles.wrapper}>
-      <a href="https://github.com/plankanban/planka" target="_blank" rel="noreferrer">
-        <Image centered src={aboutLogo} size="large" />
-      </a>
-      <div className={styles.version}>Community v{version}</div>
+      <Image centered src={logo} size="tiny" />
+      <div className={styles.name}>MetUp</div>
+      <p className={styles.notice}>
+        Copia modificata di{' '}
+        <a href="https://github.com/plankanban/planka" target="_blank" rel="noreferrer">
+          PLANKA
+        </a>{' '}
+        Community v{version}, per uso interno.
+        <br />
+        Copyright (c) 2024 PLANKA Software GmbH,{' '}
+        <a
+          href="https://github.com/plankanban/planka/blob/master/LICENSE.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Fair Use License
+        </a>
+      </p>
       <Divider horizontal>
         <Header as="h4">
           {t('common.whatsNew', {

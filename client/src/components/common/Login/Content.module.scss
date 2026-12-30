@@ -5,7 +5,7 @@
 
 :global(#app) {
   .cover {
-    background: url("../../../assets/images/login-cover.jpg") left / cover;
+    background: url('../../../assets/images/login-cover.jpg') left / cover;
   }
 
   .coverOverlay {
@@ -90,21 +90,6 @@
     display: flex;
     justify-content: center;
     margin-bottom: 40px;
-  }
-
-  .poweredBy {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    justify-content: center;
-    margin-top: auto;
-  }
-
-  .poweredByText {
-    color: #6b808c;
-    font-weight: lighter;
-    text-align: center;
   }
 
   .wrapper {

@@ -200,7 +200,6 @@ const Sidebar = React.memo(
             </>
           )}
         </div>
-        <p className={styles.notice}>Copia modificata di PLANKA (sezione Guide), uso interno</p>
       </nav>
     );
   },
