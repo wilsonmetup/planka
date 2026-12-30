@@ -7,6 +7,7 @@ import { Icon } from 'semantic-ui-react';
 import Paths from '../../../constants/Paths';
 import Attachments from './Attachments';
 import InlineForm from './InlineForm';
+import { buildPagePath } from './useGuides';
 
 import styles from './Guides.module.scss';
 
@@ -45,6 +46,21 @@ const Aside = React.memo(({ page, headings, activeHeadingId, guides, onLabelSele
                 >
                   {heading.text}
                 </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {page.citedBy.length > 0 && (
+        <section>
+          <h2 className={styles.asideTitle}>Citata da</h2>
+          <ul className={styles.cards}>
+            {page.citedBy.map((item) => (
+              <li key={item.id} className={styles.card}>
+                <Link to={buildPagePath(item.id)} className={styles.cardLink}>
+                  {item.title}
+                  <span className={styles.muted}>{item.spaceName}</span>
+                </Link>
               </li>
             ))}
           </ul>

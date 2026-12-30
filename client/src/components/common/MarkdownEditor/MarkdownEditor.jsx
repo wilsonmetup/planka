@@ -3,7 +3,7 @@
  * Licensed under the Fair Use License: https://github.com/plankanban/planka/blob/master/LICENSE.md
  */
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import {
@@ -62,6 +62,7 @@ const MarkdownEditor = React.forwardRef(
       defaultValue,
       defaultMode,
       isError,
+      editorRef,
       onChange,
       onSubmit,
       onCancel,
@@ -112,6 +113,8 @@ const MarkdownEditor = React.forwardRef(
         mode: defaultMode,
       },
     });
+
+    useImperativeHandle(editorRef, () => editor, [editor]);
 
     useEffect(() => {
       const handleChange = () => {
@@ -181,6 +184,7 @@ MarkdownEditor.propTypes = {
   defaultValue: PropTypes.string.isRequired,
   defaultMode: PropTypes.oneOf(Object.values(EditorModes)),
   isError: PropTypes.bool,
+  editorRef: PropTypes.shape({ current: PropTypes.any }), // eslint-disable-line react/forbid-prop-types
   onChange: PropTypes.func.isRequired,
   onSubmit: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
@@ -191,6 +195,7 @@ MarkdownEditor.propTypes = {
 MarkdownEditor.defaultProps = {
   defaultMode: EditorModes.WYSIWYG,
   isError: false,
+  editorRef: undefined,
   onModeChange: undefined,
   onFileUpload: undefined,
 };

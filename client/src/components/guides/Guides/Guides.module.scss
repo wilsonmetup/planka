@@ -433,6 +433,44 @@
     max-width: 280px;
   }
 
+  .picker {
+    background: var(--guide-side);
+    border: 1px solid var(--guide-line);
+    border-radius: 4px;
+    margin-top: 12px;
+    padding: 10px;
+
+    p {
+      margin: 8px 0 0;
+    }
+  }
+
+  .pickerList {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .pickerOption {
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+    padding: 6px 10px;
+
+    .muted {
+      display: block;
+    }
+
+    &:hover {
+      background: var(--guide-surface);
+    }
+  }
+
+  .pickerOptionActive {
+    background: var(--guide-surface);
+    box-shadow: inset 2px 0 0 var(--guide-accent);
+  }
+
   .conflict {
     align-items: center;
     background: var(--guide-side);

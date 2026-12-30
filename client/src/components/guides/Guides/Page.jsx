@@ -23,6 +23,19 @@ const WORDS_PER_MINUTE = 200;
 const getReadingMinutes = (content) =>
   Math.max(1, Math.round(content.split(/\s+/).length / WORDS_PER_MINUTE));
 
+const MAX_CITING_TITLES = 5;
+
+const buildCitedWarning = (citedBy) => {
+  if (citedBy.length === 0) {
+    return '';
+  }
+
+  const titles = citedBy.slice(0, MAX_CITING_TITLES).map(({ title }) => `«${title}»`);
+  const rest = citedBy.length - titles.length;
+
+  return `\n\nÈ citata da ${titles.join(', ')}${rest > 0 ? ` e altre ${rest}` : ''}: finché resta nel cestino, quei link non si aprono.`;
+};
+
 const Page = React.memo(({ guides, onLabelSelect }) => {
   const { page, pages, space } = guides;
   const theme = useTheme();
@@ -113,15 +126,12 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
 
   const handleDelete = () => {
     const hasChildren = pages.some(({ parentId }) => parentId === page.id);
+    const question = hasChildren
+      ? `Spostare nel cestino «${page.title}» e tutte le sue sottopagine? Si recuperano per 30 giorni.`
+      : `Spostare nel cestino «${page.title}»? Si recupera per 30 giorni.`;
 
-    if (
-      // eslint-disable-next-line no-alert
-      window.confirm(
-        hasChildren
-          ? `Spostare nel cestino «${page.title}» e tutte le sue sottopagine? Si recuperano per 30 giorni.`
-          : `Spostare nel cestino «${page.title}»? Si recupera per 30 giorni.`,
-      )
-    ) {
+    // eslint-disable-next-line no-alert
+    if (window.confirm(`${question}${buildCitedWarning(page.citedBy)}`)) {
       guides.removePage();
     }
   };
@@ -136,6 +146,7 @@ const Page = React.memo(({ guides, onLabelSelect }) => {
           <PageEditor
             page={page}
             pages={pages}
+            data={guides.data}
             onPublish={guides.publish}
             onUploadImage={guides.uploadImage}
             onClose={() => setIsEditing(false)}

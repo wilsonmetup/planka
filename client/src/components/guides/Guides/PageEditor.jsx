@@ -3,16 +3,22 @@ import PropTypes from 'prop-types';
 
 import history from '../../../history';
 import MarkdownEditor from '../../common/MarkdownEditor';
+import PagePicker, { buildPageLink } from './PagePicker';
 import { flatten } from './tree';
 
 import styles from './Guides.module.scss';
 
-const PageEditor = React.memo(({ page, pages, onPublish, onUploadImage, onClose }) => {
+const PageEditor = React.memo(({ page, pages, data, onPublish, onUploadImage, onClose }) => {
   const [title, setTitle] = useState(page.title);
   const [content, setContent] = useState(page.content);
   const [parentId, setParentId] = useState(page.parentId || '');
   const [status, setStatus] = useState(null);
   const [initialPage] = useState(page);
+  const [linkText, setLinkText] = useState(null);
+  const [isSelectionInvalid, setIsSelectionInvalid] = useState(false);
+
+  const editorRef = useRef(null);
+  const editorWrapperRef = useRef(null);
 
   const isDirty =
     title !== initialPage.title ||
@@ -66,6 +72,28 @@ const PageEditor = React.memo(({ page, pages, onPublish, onUploadImage, onClose 
     }
   };
 
+  const openPicker = () => {
+    const selection = window.getSelection();
+    const isInEditor = editorWrapperRef.current.contains(selection.anchorNode);
+    const text = isInEditor ? `${selection}`.trim() : '';
+
+    // The link takes the place of the selection: anything but a piece of a line would be lost.
+    const isAllowed = !isInEditor || selection.isCollapsed || (text && !text.includes('\n'));
+
+    setIsSelectionInvalid(!isAllowed);
+    setLinkText(isAllowed ? text : null);
+  };
+
+  const closePicker = () => {
+    setLinkText(null);
+    editorRef.current.focus();
+  };
+
+  const handlePageSelect = (item) => {
+    editorRef.current.insert(buildPageLink(item, linkText));
+    closePicker();
+  };
+
   const handleUpload = useCallback((file) => onUploadImage(file), [onUploadImage]);
 
   const actionsRef = useRef({});
@@ -92,6 +120,15 @@ const PageEditor = React.memo(({ page, pages, onPublish, onUploadImage, onClose 
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          aria-expanded={linkText !== null}
+          className={styles.button}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => (linkText === null ? openPicker() : closePicker())}
+        >
+          Collega una pagina
+        </button>
         <button type="button" className={styles.button} onClick={handleCancel}>
           Annulla
         </button>
@@ -104,6 +141,19 @@ const PageEditor = React.memo(({ page, pages, onPublish, onUploadImage, onClose 
           {status === 'saving' ? 'Pubblicazione…' : 'Pubblica'}
         </button>
       </div>
+      {isSelectionInvalid && (
+        <p role="alert" className={styles.fieldError}>
+          Per collegare una pagina seleziona parole di una sola riga, oppure niente.
+        </p>
+      )}
+      {linkText !== null && (
+        <PagePicker
+          data={data}
+          pageId={page.id}
+          onSelect={handlePageSelect}
+          onClose={closePicker}
+        />
+      )}
       {status === 'conflict' && (
         <div role="alert" className={styles.conflict}>
           <span>
@@ -124,6 +174,8 @@ const PageEditor = React.memo(({ page, pages, onPublish, onUploadImage, onClose 
         onChange={(event) => setTitle(event.target.value)}
       />
       <MarkdownEditor
+        ref={editorWrapperRef}
+        editorRef={editorRef}
         defaultValue={initialPage.content}
         onChange={setContent}
         onSubmit={handleSubmit}
@@ -138,6 +190,7 @@ PageEditor.propTypes = {
   /* eslint-disable react/forbid-prop-types */
   page: PropTypes.object.isRequired,
   pages: PropTypes.array.isRequired,
+  data: PropTypes.object.isRequired,
   /* eslint-enable react/forbid-prop-types */
   onPublish: PropTypes.func.isRequired,
   onUploadImage: PropTypes.func.isRequired,
